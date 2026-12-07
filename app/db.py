@@ -75,11 +75,12 @@ def init_db():
                 p_covid REAL, p_lung_opacity REAL, p_normal REAL, p_viral_pneumonia REAL,
                 confidence REAL, urgency_score REAL,
                 status TEXT DEFAULT 'pending', radiologist_label TEXT,
-                model_name TEXT, review_started_at TEXT, warnings TEXT, source TEXT
+                model_name TEXT, review_started_at TEXT, warnings TEXT, source TEXT,
+                note TEXT
             )""")
         # Older cases.db files (week 1-2) do not have the new columns: add them.
         existing = {r["name"] for r in c.execute("PRAGMA table_info(cases)")}
-        for col in ("model_name", "review_started_at", "warnings", "source"):
+        for col in ("model_name", "review_started_at", "warnings", "source", "note"):
             if col not in existing:
                 c.execute(f"ALTER TABLE cases ADD COLUMN {col} TEXT")
 
@@ -182,8 +183,12 @@ def compare_orders(include_done=False):
     return sorted(out, key=lambda x: x["ai_position"])
 
 
-def set_status(case_id, new_status, radiologist_label=None):
-    """Move a case along pending -> in_review -> done. Raises ValueError if not allowed."""
+NOTE_MAX = 500           # characters kept from the radiologist note
+
+
+def set_status(case_id, new_status, radiologist_label=None, note=None):
+    """Move a case along pending -> in_review -> done. Raises ValueError if not allowed.
+    note: optional free text from the radiologist, saved when the case is done."""
     if new_status not in STATUSES:
         raise ValueError(f"Unknown status: {new_status}")
     if radiologist_label is not None and radiologist_label not in CLASSES:
@@ -203,16 +208,28 @@ def set_status(case_id, new_status, radiologist_label=None):
             c.execute("UPDATE cases SET status='pending', review_started_at=NULL "
                       "WHERE case_id=?", (case_id,))
         else:  # done
-            c.execute("UPDATE cases SET status='done', read_at=?, radiologist_label=? "
-                      "WHERE case_id=?", (now_iso(), radiologist_label, case_id))
+            note = (note or "").strip()[:NOTE_MAX] or None
+            c.execute("UPDATE cases SET status='done', read_at=?, radiologist_label=?, note=? "
+                      "WHERE case_id=?", (now_iso(), radiologist_label, note, case_id))
 
 
 def start_review(case_id):
     set_status(case_id, "in_review")
 
 
-def mark_done(case_id, radiologist_label=None):
-    set_status(case_id, "done", radiologist_label)
+def mark_done(case_id, radiologist_label=None, note=None):
+    set_status(case_id, "done", radiologist_label, note)
+
+
+def waiting_minutes(case, now=None):
+    """Minutes the case has waited: until read_at if done, otherwise until now."""
+    try:
+        start = datetime.fromisoformat(case["uploaded_at"])
+        end = datetime.fromisoformat(case["read_at"]) if case.get("read_at") else \
+            (now or datetime.now().astimezone())
+        return max(0.0, (end - start).total_seconds() / 60)
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def recompute_urgency():

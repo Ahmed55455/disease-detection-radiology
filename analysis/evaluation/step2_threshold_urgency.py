@@ -8,16 +8,21 @@ B) Urgency rule: urgency = sum(probability x weight), 0 to 1 (config.WEIGHT_SETS
    HIGH/STANDARD is a label for the radiologist and for reporting; the worklist itself is
    ordered by the continuous urgency score.
 
-Only TEST-set probabilities are available, and the test set must not be used to tune and report
-at the same time. So the test predictions are split 50/50 (stratified by true class, fixed seed):
-thresholds are chosen on the "tuning half" and all reported numbers come from the
-"reporting half". (Better: validation-set predictions from Member 1, if they become available.)
+Two modes (the test set must not be used to tune and report at the same time):
+  --tune-on test_half   (default, first version) the test predictions are split 50/50 (stratified,
+                        fixed seed): thresholds are chosen on the "tuning half" and all reported
+                        numbers come from the "reporting half". Results: results/
+  --tune-on validation  thresholds are chosen on the VALIDATION predictions
+                        (data/predictions/<APP_MODEL>_val_probs.csv) and measured on the WHOLE test
+                        set. Results: results/validation_tuned/  (the first version is kept)
 
 Input : data/predictions/<APP_MODEL>_test_probs.csv
 Output: analysis/evaluation/results/
           threshold_results.csv, urgency_threshold.csv, urgency_scores.csv, cost_curve.png
-Run   : python analysis/evaluation/step2_threshold_urgency.py   (from the repository root)
+Run   : python analysis/evaluation/step2_threshold_urgency.py                       (test half)
+        python analysis/evaluation/step2_threshold_urgency.py --tune-on validation   (validation)
 """
+import argparse
 import sys
 from pathlib import Path
 
@@ -68,17 +73,35 @@ def best_threshold(score, sick, ratio):
     return float(GRID[int(np.argmin(costs))]), costs
 
 
-def main():
-    path = PRED_DIR / f"{APP_MODEL}_test_probs.csv"
+def load(path):
     if not path.exists():
         sys.exit(f"Missing {path}\nDownload it from Drive (folder 'predictions') into data/predictions/")
     df = pd.read_csv(path)
     df["abnormal_score"] = 1 - df[PROB_COLS["Normal"]]
     for name, w in WEIGHT_SETS.items():
         df[f"urgency [{name}]"] = urgency(df, w)
-    tune, report = split_halves(df)
+    return df
+
+
+def main():
+    global RESULTS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tune-on", choices=["test_half", "validation"], default="test_half")
+    args = ap.parse_args()
+
+    df = load(PRED_DIR / f"{APP_MODEL}_test_probs.csv")
+    if args.tune_on == "validation":
+        tune = load(PRED_DIR / f"{APP_MODEL}_val_probs.csv")
+        report = df
+        RESULTS = RESULTS / "validation_tuned"
+        RESULTS.mkdir(exist_ok=True)
+        tune_name, report_name = "validation set", "whole test set"
+    else:
+        tune, report = split_halves(df)
+        tune_name, report_name = "tuning half", "reporting half"
     sick_t, sick_r = tune["label"] != "Normal", report["label"] != "Normal"
-    print(f"{APP_MODEL}: {len(df)} test images -> tuning half {len(tune)}, reporting half {len(report)}\n")
+    print(f"{APP_MODEL}: tuned on {tune_name} ({len(tune)} images), "
+          f"measured on {report_name} ({len(report)} images)\n")
 
     # A) abnormal-vs-normal threshold
     rows, curves = [], {}
@@ -91,7 +114,7 @@ def main():
         rows.append({"rule": "1 - P(Normal) >= threshold", "cost_ratio_fn_fp": ratio, "threshold": t, **r})
     thr = pd.DataFrame(rows)
     thr.to_csv(RESULTS / "threshold_results.csv", index=False, float_format="%.4f")
-    print("A) ABNORMAL vs NORMAL threshold (chosen on tuning half, measured on reporting half)")
+    print(f"A) ABNORMAL vs NORMAL threshold (chosen on {tune_name}, measured on {report_name})")
     print(thr.to_string(index=False), "\n")
 
     fig, ax = plt.subplots(figsize=(6, 4))
@@ -99,7 +122,7 @@ def main():
         c = np.array(c, dtype=float)
         ax.plot(GRID, 100 * c / len(tune), label=f"FN cost = {ratio} x FP")
     ax.set_xlabel("Threshold on 1 - P(Normal)")
-    ax.set_ylabel("Cost per 100 cases (tuning half)")
+    ax.set_ylabel(f"Cost per 100 cases ({tune_name})")
     ax.set_title("Cost-sensitive threshold")
     ax.legend(fontsize=8)
     fig.tight_layout()
@@ -118,7 +141,7 @@ def main():
                       **r, **per_class})
     urg = pd.DataFrame(urows)
     urg.to_csv(RESULTS / "urgency_threshold.csv", index=False, float_format="%.4f")
-    print(f"B) URGENCY HIGH threshold (cost ratio {MAIN_COST_RATIO}:1, measured on reporting half)")
+    print(f"B) URGENCY HIGH threshold (cost ratio {MAIN_COST_RATIO}:1, measured on {report_name})")
     print(urg.to_string(index=False), "\n")
 
     # Urgency scores for every test image (input of the simulation)
@@ -127,7 +150,8 @@ def main():
     for name in WEIGHT_SETS:
         out[f"urgency [{name}]"] = df[f"urgency [{name}]"].round(6)
     out["priority (main)"] = np.where(df[f"urgency [{MAIN_WEIGHTS}]"] >= h_main, "HIGH", "STANDARD")
-    out["half"] = np.where(df.index.isin(tune.index), "tuning", "reporting")
+    if args.tune_on == "test_half":
+        out["half"] = np.where(df.index.isin(tune.index), "tuning", "reporting")
     out.to_csv(RESULTS / "urgency_scores.csv", index=False)
     print(f"Main rule: weights {WEIGHT_SETS[MAIN_WEIGHTS]}, HIGH if urgency >= {h_main}")
     print(f"Saved results in {RESULTS}")

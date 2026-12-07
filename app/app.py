@@ -4,6 +4,7 @@ Run from the repository root:  streamlit run app/app.py
 """
 import io
 from datetime import datetime
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -22,6 +23,8 @@ DISPLAY = {"COVID": "COVID-19", "Lung_Opacity": "Lung Opacity",
 STATUS_ICON = {"pending": "🕒 pending", "in_review": "🔍 in review", "done": "✅ done"}
 SOURCE_ICON = {"web": "💻", "phone": "📱", "api": "🔌", "demo": "🧪"}
 API_PORT = 8000            # the phone page is served by the FastAPI app (app/api.py)
+RESULTS = Path(__file__).resolve().parent.parent / "analysis" / "evaluation" / "results"
+MAX_BATCH = 30             # images per batch upload
 
 
 def local_ip():
@@ -67,6 +70,14 @@ def minutes_between(start, end):
         return None
 
 
+def fmt_wait(minutes):
+    """12.4 -> '12 min', 135 -> '2 h 15 min' (screen only)."""
+    if minutes is None:
+        return ""
+    m = int(round(minutes))
+    return f"{m} min" if m < 60 else f"{m // 60} h {m % 60:02d} min"
+
+
 def highlight_critical(row):
     """Red background for rows the AI predicts as COVID (highest severity)."""
     crit = row.get("AI prediction") == DISPLAY["COVID"]
@@ -80,6 +91,7 @@ def case_table(rows, with_position=True):
         "from": SOURCE_ICON.get(r.get("source"), ""),
         "⚠️": "⚠️" if r.get("warnings") else "",
         "arrived": short_time(r["uploaded_at"]),
+        "waiting": fmt_wait(db.waiting_minutes(r)),
         "AI prediction": show(r["predicted_class"]),
         "confidence": r["confidence"],
         "urgency": r["urgency_score"],
@@ -150,7 +162,8 @@ TABLE_CONFIG = {
 with st.sidebar:
     st.markdown("## 🩻 Chest X-ray Assistant")
     st.caption("AI triage for a radiologist worklist")
-    page = st.radio("Page", ["Dashboard", "Upload & Analyze", "Worklist", "Export"],
+    page = st.radio("Page", ["Dashboard", "Upload & Analyze", "Worklist", "Model & Study",
+                             "Export"],
                     label_visibility="collapsed")
     st.divider()
     st.caption("**Model:** EfficientNet-B0 (provisional)  \n"
@@ -215,6 +228,13 @@ if page == "Dashboard":
                       help="read_at minus uploaded_at, for done cases.")
             crit = done[done["predicted_class"] == "COVID"]["ttd"].dropna()
             r3.metric("… for COVID-19 cases", f"{crit.mean():.0f} min" if len(crit) else "-")
+            with st.expander("AI prediction vs radiologist label (done cases)"):
+                tab = pd.crosstab(done["predicted_class"].map(show),
+                                  done["radiologist_label"].map(show).fillna("(no label)"),
+                                  rownames=["AI prediction"], colnames=["Radiologist"])
+                st.dataframe(tab, width="stretch")
+                st.caption("Diagonal = the radiologist agreed. Other cells = cases where the "
+                           "radiologist corrected the AI.")
         else:
             r1.info("No case is done yet. Results appear after the radiologist reads cases.")
         st.caption("Live numbers from this demo database, for illustration. The waiting-time "
@@ -223,76 +243,139 @@ if page == "Dashboard":
 # ---------------------------------------------------------------- Upload
 elif page == "Upload & Analyze":
     st.title("Upload & Analyze")
-    file = st.file_uploader("Upload a chest X-ray (PNG or JPG, max 10 MB)",
-                            type=["png", "jpg", "jpeg"])
-    if file:
-        key = f"{file.name}-{file.size}"
-        if st.session_state.get("key") != key:          # analyze once per file
-            st.session_state.update(key=key, img=None, res=None, saved=None, error=None)
-            try:
-                img = load_image(file.name, file.getvalue())
-                with st.spinner("Analyzing..."):
-                    res = analyze(img)
-                st.session_state.update(img=img, res=res)
-            except InvalidImageError as e:
-                st.session_state["error"] = str(e)
-            except Exception as e:                       # model error: no crash
-                st.session_state["error"] = f"Analysis failed: {e}"
+    one_tab, batch_tab = st.tabs(["One image", f"Several images (up to {MAX_BATCH})"])
+    with one_tab:
+        file = st.file_uploader("Upload a chest X-ray (PNG or JPG, max 10 MB)",
+                                type=["png", "jpg", "jpeg"])
+        if file:
+            key = f"{file.name}-{file.size}"
+            if st.session_state.get("key") != key:          # analyze once per file
+                st.session_state.update(key=key, img=None, res=None, saved=None, error=None)
+                try:
+                    img = load_image(file.name, file.getvalue())
+                    with st.spinner("Analyzing..."):
+                        res = analyze(img)
+                    st.session_state.update(img=img, res=res)
+                except InvalidImageError as e:
+                    st.session_state["error"] = str(e)
+                except Exception as e:                       # model error: no crash
+                    st.session_state["error"] = f"Analysis failed: {e}"
 
-        if st.session_state["error"]:
-            st.error(st.session_state["error"])
-        else:
-            img, res = st.session_state["img"], st.session_state["res"]
-            for w in res["warnings"]:
-                st.warning(f"⚠️ Image check: {w}")
+            if st.session_state["error"]:
+                st.error(st.session_state["error"])
+            else:
+                img, res = st.session_state["img"], st.session_state["res"]
+                for w in res["warnings"]:
+                    st.warning(f"⚠️ Image check: {w}")
 
-            col1, col2 = st.columns(2)
-            col1.image(img, caption="Original", width=400)
-            col2.image(res["heatmap"], caption="Grad-CAM heatmap (approximate)", width=400)
+                col1, col2 = st.columns(2)
+                col1.image(img, caption="Original", width=400)
+                col2.image(res["heatmap"], caption="Grad-CAM heatmap (approximate)", width=400)
 
-            st.subheader(f"AI prediction: {show(res['class'])}")
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Confidence", f"{res['confidence']:.1%}")
-            m2.metric("Urgency score", f"{db.urgency_score(res['probabilities']):.2f}")
-            m3.metric("Model", res["model_name"])
-            probs = pd.Series({show(c): p for c, p in res["probabilities"].items()})
-            st.bar_chart(probs, horizontal=True, x_label="probability", y_label="")
-            explanation_box(res, key=f"up-{key}")
+                st.subheader(f"AI prediction: {show(res['class'])}")
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Confidence", f"{res['confidence']:.1%}")
+                m2.metric("Urgency score", f"{db.urgency_score(res['probabilities']):.2f}")
+                m3.metric("Model", res["model_name"])
+                probs = pd.Series({show(c): p for c, p in res["probabilities"].items()})
+                st.bar_chart(probs, horizontal=True, x_label="probability", y_label="")
+                explanation_box(res, key=f"up-{key}")
 
-            saved = st.session_state["saved"]
-            report_buttons(img, res["heatmap"], res, db.get_case(saved) if saved else None,
-                           key=f"up-{key}")
-            if saved:
-                st.success(f"Saved as case #{saved}. "
-                           "Open the **Worklist** to see its place in the queue.")
-            elif res["warnings"]:
-                # Possibly not a chest X-ray: do not add it by default (priority is never
-                # changed automatically; the user decides whether it is a real X-ray).
-                st.error("⛔ **This may not be a chest X-ray.** The model always picks one of its "
-                         "4 classes, even for an image that is not an X-ray, so this prediction is "
-                         "not reliable. It was not added to the worklist.")
-                if st.button("It is a chest X-ray: add anyway"):
+                saved = st.session_state["saved"]
+                report_buttons(img, res["heatmap"], res, db.get_case(saved) if saved else None,
+                               key=f"up-{key}")
+                if saved:
+                    st.success(f"Saved as case #{saved}. "
+                               "Open the **Worklist** to see its place in the queue.")
+                elif res["warnings"]:
+                    # Possibly not a chest X-ray: do not add it by default (priority is never
+                    # changed automatically; the user decides whether it is a real X-ray).
+                    st.error("⛔ **This may not be a chest X-ray.** The model always picks one of its "
+                             "4 classes, even for an image that is not an X-ray, so this prediction is "
+                             "not reliable. It was not added to the worklist.")
+                    if st.button("It is a chest X-ray: add anyway"):
+                        st.session_state["saved"] = db.save_case(img, res, source="web")
+                        st.rerun()
+                elif st.button("➕ Add to worklist", type="primary"):
                     st.session_state["saved"] = db.save_case(img, res, source="web")
                     st.rerun()
-            elif st.button("➕ Add to worklist", type="primary"):
-                st.session_state["saved"] = db.save_case(img, res, source="web")
-                st.rerun()
+
+    with batch_tab:
+        files = st.file_uploader("Upload several chest X-rays (PNG or JPG, max 10 MB each)",
+                                 type=["png", "jpg", "jpeg"], accept_multiple_files=True,
+                                 key="batch-files")
+        if files and len(files) > MAX_BATCH:
+            st.error(f"Please upload at most {MAX_BATCH} images at a time.")
+        elif files and st.button(f"Analyze and add {len(files)} image(s)", type="primary"):
+            out, bar = [], st.progress(0.0, text="Analyzing...")
+            for i, f in enumerate(files, 1):
+                row = {"file": f.name, "AI prediction": "", "confidence": None,
+                       "urgency": None, "result": ""}
+                try:
+                    img = load_image(f.name, f.getvalue())
+                    res = analyze(img)
+                    row.update({"AI prediction": show(res["class"]),
+                                "confidence": res["confidence"],
+                                "urgency": db.urgency_score(res["probabilities"])})
+                    if res["warnings"]:
+                        row["result"] = "⛔ held: may not be a chest X-ray (not added)"
+                    else:
+                        row["result"] = f"✅ added as case #{db.save_case(img, res, source='web')}"
+                except InvalidImageError as e:
+                    row["result"] = f"❌ {e}"
+                except Exception as e:                  # one bad file must not stop the batch
+                    row["result"] = f"❌ analysis failed: {e}"
+                out.append(row)
+                bar.progress(i / len(files), text=f"Analyzed {i} of {len(files)}")
+            bar.empty()
+            st.session_state["batch-out"] = out
+        if st.session_state.get("batch-out"):
+            out = pd.DataFrame(st.session_state["batch-out"])
+            added = int(out["result"].str.startswith("✅").sum())
+            st.success(f"{added} of {len(out)} image(s) added to the worklist. "
+                       "Open the **Worklist** to see the new reading order.")
+            st.dataframe(out, hide_index=True, column_config=TABLE_CONFIG, width="stretch")
+            st.caption("Held images can be checked one by one in the **One image** tab, "
+                       "and added anyway if they are real chest X-rays.")
 
 # ---------------------------------------------------------------- Worklist
 elif page == "Worklist":
     st.title("Radiologist Worklist")
     view = st.radio("Reading order", ["AI priority", "FIFO (arrival order)", "Compare FIFO vs AI"],
                     horizontal=True)
-    show_done = st.checkbox("Show done cases")
-    rows = db.get_worklist(include_done=show_done,
-                           order="fifo" if view.startswith("FIFO") else "ai")
-    if not rows:
-        st.info("No cases.")
-    else:
+    f1, f2, f3, f4 = st.columns([2.2, 1.6, 1.2, 1])
+    pick_cls = f1.multiselect("AI prediction", db.CLASSES, default=db.CLASSES, format_func=show)
+    pick_src = f2.multiselect("From", list(SOURCE_ICON), default=list(SOURCE_ICON),
+                              format_func=lambda x: f"{SOURCE_ICON[x]} {x}")
+    only_flag = f3.checkbox("Only ⚠️ flagged")
+    show_done = f3.checkbox("Show done cases")
+    live = f4.toggle("🔄 Live", help="Refresh the table every 10 seconds, so cases sent from "
+                                    "the phone appear by themselves.")
+    order = "fifo" if view.startswith("FIFO") else "ai"
+
+    def keep(r):
+        """Filters only hide rows from the screen; the queue order itself is not changed."""
+        return (r["predicted_class"] in pick_cls and (r.get("source") or "web") in pick_src
+                and (not only_flag or bool(r.get("warnings") or r.get("flag"))))
+
+    @st.fragment(run_every=10 if live else None)
+    def live_table():
+        newest = max((r["case_id"] for r in db.get_worklist(include_done=True)), default=0)
+        seen = st.session_state.get("newest_seen")
+        if seen is not None and newest > seen:
+            for r in db.get_worklist(include_done=True, order="fifo"):
+                if r["case_id"] > seen:
+                    st.toast(f"{SOURCE_ICON.get(r.get('source'), '')} New case #{r['case_id']}: "
+                             f"{show(r['predicted_class'])}", icon="🩻")
+        st.session_state["newest_seen"] = newest
+
         if view == "Compare FIFO vs AI":
             st.info("Visual illustration of the reading order only. "
                     "Waiting-time results come from the simulation study.")
-            cmp = pd.DataFrame(db.compare_orders(include_done=show_done))
+            cmp = pd.DataFrame([r for r in db.compare_orders(include_done=show_done) if keep(r)])
+            if cmp.empty:
+                st.info("No cases match the filters.")
+                return
             crit = cmp[cmp["predicted_class"] == "COVID"]
             if len(crit):
                 a, b, c = st.columns(3)
@@ -316,18 +399,33 @@ elif page == "Worklist":
             })
             st.dataframe(table.style.apply(highlight_critical, axis=1), hide_index=True,
                          column_config=TABLE_CONFIG, width="stretch")
-            st.caption("Position 1 is read first. 'moved up' = how many places earlier the AI "
-                       "order reads the case compared with FIFO.")
-            ids = list(cmp["case_id"])
+            st.caption("Position 1 is read first (positions are in the full queue, before "
+                       "filters). 'moved up' = how many places earlier the AI order reads the "
+                       "case compared with FIFO.")
         else:
-            table = case_table(rows)
-            st.dataframe(table.style.apply(highlight_critical, axis=1), hide_index=True,
-                         column_config=TABLE_CONFIG, width="stretch")
-            ids = list(table["case"])
+            rows = [r for r in db.get_worklist(include_done=show_done, order=order) if keep(r)]
+            if not rows:
+                st.info("No cases match the filters.")
+                return
+            st.dataframe(case_table(rows).style.apply(highlight_critical, axis=1),
+                         hide_index=True, column_config=TABLE_CONFIG, width="stretch")
+            waiting = [db.waiting_minutes(r) for r in rows if r["status"] != "done"]
+            if waiting:
+                st.caption(f"Not done: {len(waiting)} case(s). Longest wait: "
+                           f"{fmt_wait(max(waiting))}.")
         st.caption("Red rows: AI predicts COVID-19 (most urgent class). ⚠️ = image check "
                    "warning (priority is NOT changed). From: 💻 laptop, 📱 phone, 🧪 demo. "
-                   "The radiologist decides.")
+                   "The radiologist decides."
+                   + (f"  ·  Updated {datetime.now().strftime('%H:%M:%S')}" if live else ""))
 
+    live_table()
+
+    if view == "Compare FIFO vs AI":
+        ids = [r["case_id"] for r in db.compare_orders(include_done=show_done) if keep(r)]
+    else:
+        ids = [r["case_id"] for r in db.get_worklist(include_done=show_done, order=order)
+               if keep(r)]
+    if ids:
         st.divider()
         case_id = st.selectbox("Open case", ids, format_func=lambda i: f"Case #{i}")
         row = db.get_case(int(case_id))
@@ -360,18 +458,140 @@ elif page == "Worklist":
                 label = st.selectbox("Radiologist label (final decision)", db.CLASSES,
                                      index=db.CLASSES.index(row["predicted_class"]),
                                      format_func=show)
+                note = st.text_area("Note (optional)", max_chars=db.NOTE_MAX, height=80,
+                                    placeholder="e.g. Bilateral opacities. Agree with the AI.",
+                                    key=f"note-{row['case_id']}")
                 b1, b2 = st.columns(2)
                 if b1.button("✅ Mark as done", type="primary"):
-                    db.mark_done(row["case_id"], label)
+                    db.mark_done(row["case_id"], label, note)
                     st.rerun()
                 if b2.button("↩️ Back to pending"):
                     db.set_status(row["case_id"], "pending")
                     st.rerun()
             else:
-                st.success(f"Read at {short_time(row['read_at'])}, radiologist label: "
+                st.success(f"Read at {short_time(row['read_at'])} (waited "
+                           f"{fmt_wait(db.waiting_minutes(row))}), radiologist label: "
                            f"{show(row['radiologist_label'])}")
+                if row.get("note"):
+                    st.info(f"📝 Note: {row['note']}")
         except ValueError as e:
             st.error(str(e))
+
+# ---------------------------------------------------------------- Model & Study
+elif page == "Model & Study":
+    st.title("Model & Study results")
+    st.caption("All numbers on this page are read from `analysis/evaluation/results/` "
+               "(output of the evaluation and simulation scripts). Nothing is typed by hand.")
+
+    def read_csv(name, folder=RESULTS):
+        path = folder / name
+        return pd.read_csv(path) if path.exists() else None
+
+    def show_png(name, caption, col=st):
+        if (RESULTS / name).exists():
+            col.image(str(RESULTS / name), caption=caption, width="stretch")
+
+    NAMES = {"efficientnet_b0": "EfficientNet-B0 (used in the app)", "resnet50": "ResNet50",
+             "densenet121": "DenseNet121"}
+    t1, t2, t3 = st.tabs(["🧠 Model test results", "⚖️ Cost-sensitive threshold",
+                          "⏱️ Waiting-time simulation"])
+
+    with t1:
+        ms, pc = read_csv("model_summary.csv"), read_csv("per_class_metrics.csv")
+        if ms is None or pc is None:
+            st.info("Result files not found. Run `python analysis/evaluation/step1_model_evaluation.py`.")
+        else:
+            main = ms[ms["model"] == "efficientnet_b0"].iloc[0]
+            eff = pc[pc["model"] == "efficientnet_b0"]
+            st.markdown(f"**EfficientNet-B0 on the test set ({int(eff['support'].sum()):,} images)**")
+            k1, k2, k3, k4 = st.columns(4)
+            k1.metric("Accuracy", f"{main['accuracy']:.1%}", help=f"95% CI {main['accuracy_ci']}")
+            k2.metric("Macro F1", f"{main['macro_f1']:.3f}", help=f"95% CI {main['macro_f1_ci']}")
+            k3.metric("Macro recall", f"{main['macro_recall']:.3f}")
+            k4.metric("Macro ROC-AUC", f"{main['macro_roc_auc']:.4f}")
+
+            st.subheader("Per class")
+            st.dataframe(pd.DataFrame({
+                "class": eff["class"].map(show), "test images": eff["support"],
+                "precision": eff["precision"], "recall (sensitivity)": eff["recall"],
+                "recall 95% CI": eff["recall_ci"], "F1": eff["f1"], "ROC-AUC": eff["roc_auc"],
+            }), hide_index=True, width="stretch", column_config={
+                k: st.column_config.NumberColumn(format="%.4f")
+                for k in ("precision", "recall (sensitivity)", "F1", "ROC-AUC")})
+            c1, c2 = st.columns(2)
+            show_png("confusion_efficientnet_b0.png", "Confusion matrix (test set)", c1)
+            show_png("roc_efficientnet_b0.png", "ROC curves (test set)", c2)
+
+            st.subheader("Three models compared")
+            st.dataframe(pd.DataFrame({
+                "model": ms["model"].map(lambda m: NAMES.get(m, m)),
+                "accuracy": ms["accuracy"], "accuracy 95% CI": ms["accuracy_ci"],
+                "macro F1": ms["macro_f1"], "macro recall": ms["macro_recall"],
+                "macro ROC-AUC": ms["macro_roc_auc"],
+            }), hide_index=True, width="stretch")
+            pw = read_csv("pairwise_comparison.csv")
+            if pw is not None:
+                with st.expander("Are the differences significant? (McNemar test)"):
+                    st.dataframe(pw, hide_index=True, width="stretch")
+            st.warning("These numbers are on test images from the same public dataset. On new "
+                       "images from other hospitals the model is weaker (see the midterm report).")
+
+    with t2:
+        val_dir = RESULTS / "validation_tuned"
+        choices = (["Tuned on the validation set", "Tuned on half of the test set"]
+                   if (val_dir / "threshold_results.csv").exists()
+                   else ["Tuned on half of the test set"])
+        which = st.radio("Threshold version", choices, horizontal=True)
+        folder = val_dir if which.startswith("Tuned on the validation") else RESULTS
+        thr = read_csv("threshold_results.csv", folder)
+        if thr is None:
+            st.info("Run `python analysis/evaluation/step2_threshold_urgency.py`.")
+        else:
+            st.write("Question: when should the app call an image **abnormal**? Missing a sick "
+                     "patient (false negative) costs more than a false alarm (false positive). "
+                     "`cost_ratio_fn_fp` = how many times more.")
+            st.dataframe(thr, hide_index=True, width="stretch", column_config={
+                "sensitivity": st.column_config.NumberColumn(format="percent"),
+                "specificity": st.column_config.NumberColumn(format="percent")})
+            base = thr.iloc[0]
+            main = thr[(thr["cost_ratio_fn_fp"] == 5) & thr["threshold"].notna()]
+            if len(main):
+                m = main.iloc[0]
+                a, b, c = st.columns(3)
+                a.metric("Missed sick patients", int(m["false_negatives"]),
+                         delta=int(m["false_negatives"] - base["false_negatives"]),
+                         delta_color="inverse", help="vs. the default rule (first row)")
+                b.metric("False alarms", int(m["false_positives"]),
+                         delta=int(m["false_positives"] - base["false_positives"]),
+                         delta_color="inverse")
+                c.metric("Threshold on 1 − P(Normal)", f"{m['threshold']:.2f}")
+            if (folder / "cost_curve.png").exists():
+                st.image(str(folder / "cost_curve.png"), caption="Cost per 100 cases vs threshold",
+                         width="stretch")
+
+    with t3:
+        sim = read_csv("simulation_summary.csv")
+        if sim is None:
+            st.info("Run `python analysis/evaluation/step3_simulation.py`.")
+        else:
+            st.write("Discrete-event simulation (SimPy) of one radiologist reading a queue: "
+                     "first-come-first-served (FIFO) vs. the AI priority order. "
+                     "Mean of the runs, ± 95% confidence half-width, in minutes.")
+            scen = st.selectbox("Scenario", list(dict.fromkeys(sim["scenario"])))
+            d = sim[sim["scenario"] == scen].copy()
+            d["value"] = [f"{m:.1f} ± {h:.1f}" if "count" not in met else f"{m:.0f}"
+                          for m, h, met in zip(d["mean"], d["ci95_half_width"], d["metric"])]
+            table = d.pivot(index="metric", columns="strategy", values="value")
+            table = table.reindex(list(dict.fromkeys(d["metric"])))[["FIFO", "AI priority"]]
+            st.dataframe(table, width="stretch")
+            wait = d[d["metric"].str.startswith("mean wait, true")]
+            if len(wait):
+                chart = wait.pivot(index="metric", columns="strategy", values="mean")
+                chart.index = [i.replace("mean wait, true ", "") for i in chart.index]
+                st.bar_chart(chart, stack=False, x_label="", y_label="mean wait (min)")
+            st.caption("AI priority makes sick patients wait less and Normal patients wait more; "
+                       "under high load some Normal cases wait very long (starvation).")
+            show_png("simulation_waits.png", "Waiting times (from the simulation script)")
 
 # ---------------------------------------------------------------- Export
 else:

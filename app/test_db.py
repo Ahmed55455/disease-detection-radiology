@@ -100,13 +100,17 @@ def main():
     expect_error(db.mark_done, b)               # cannot skip in_review
     db.start_review(b)
     assert db.get_case(b)["status"] == "in_review"
-    db.mark_done(b, "COVID")
+    db.mark_done(b, "COVID", note="  Bilateral opacities, agree with AI.  ")
     case = db.get_case(b)
     assert case["status"] == "done" and case["read_at"] and case["radiologist_label"] == "COVID"
+    assert case["note"] == "Bilateral opacities, agree with AI."          # trimmed
+    assert db.get_case(a)["note"] is None
+    w = db.waiting_minutes(case)
+    assert w is not None and w >= 0 and db.waiting_minutes({"uploaded_at": "bad"}) is None
     expect_error(db.start_review, b)            # done is final
     expect_error(db.set_status, a, "unknown")
     assert b not in [r["case_id"] for r in db.get_worklist()]
-    print("OK  status flow and radiologist_label")
+    print("OK  status flow, radiologist_label, note, waiting time")
 
     # 6) CSV export for Member 3
     lines = db.export_csv(tmp / "worklist.csv").strip().splitlines()

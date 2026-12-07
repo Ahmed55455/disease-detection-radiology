@@ -36,6 +36,7 @@ _model_lock = threading.Lock()   # the model / Grad-CAM is not safe for parallel
 
 class DoneRequest(BaseModel):
     radiologist_label: str | None = None
+    note: str | None = None          # optional radiologist note (max 500 characters kept)
 
 
 class AskRequest(BaseModel):
@@ -182,10 +183,10 @@ def case_report(case_id: int, fmt: str = Query("pdf", pattern="^(pdf|png)$")):
         "Content-Disposition": f"attachment; filename=case_{case_id}_report.{fmt}"})
 
 
-def _move(case_id, status, label=None):
+def _move(case_id, status, label=None, note=None):
     _case_or_404(case_id)
     try:
-        db.set_status(case_id, status, label)
+        db.set_status(case_id, status, label, note)
     except ValueError as e:
         raise HTTPException(409, str(e))
     return _public(db.get_case(case_id))
@@ -204,7 +205,7 @@ def release(case_id: int):
 
 @app.post("/cases/{case_id}/done")
 def mark_done(case_id: int, body: DoneRequest):
-    return _move(case_id, "done", body.radiologist_label)
+    return _move(case_id, "done", body.radiologist_label, body.note)
 
 
 @app.get("/export.csv", response_class=PlainTextResponse)

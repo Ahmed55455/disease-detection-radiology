@@ -121,8 +121,12 @@ def build_report(image, heatmap, result, urgency, explanation="", case=None, fmt
     else:
         status = case.get("status", "not saved") if case else "not saved to worklist"
         decision = f"Status: {status}.      Final label: ______________________"
-    fig.text(0.08, y - 0.03, decision, fontsize=8.5, color=DARK)
-    fig.text(0.08, y - 0.065, "Radiologist name / signature: ______________________________",
+    fig.text(0.08, y - 0.025, decision, fontsize=8.5, color=DARK)
+    note = (case or {}).get("note")
+    if note:
+        fig.text(0.08, y - 0.045, textwrap.shorten(f"Note: {note}", 120, placeholder=" ..."),
+                 fontsize=8, color=DARK, style="italic")
+    fig.text(0.08, y - 0.07, "Radiologist name / signature: ______________________________",
              fontsize=8.5, color=DARK)
 
     # ---- disclaimer

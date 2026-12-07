@@ -20,6 +20,16 @@ python analysis/evaluation/step3_simulation.py           # about 20 s
 All outputs go to `analysis/evaluation/results/`. All settings (weights, cost ratios, simulation
 times) are in `config.py`.
 
+### Threshold tuned on the validation set (cleaner, recommended)
+
+Download `efficientnet_b0_val_probs.csv` from Drive into `data/predictions/`, then:
+```powershell
+python analysis/evaluation/step2_threshold_urgency.py --tune-on validation
+python analysis/evaluation/step3_simulation.py --tuned-on validation
+```
+Thresholds are chosen on the validation predictions and measured on the whole test set. Results go
+to `analysis/evaluation/results/validation_tuned/`; the first version (test halves) in `results/` is kept.
+
 ## What each step does
 
 | Step | Question | Method | Outputs |

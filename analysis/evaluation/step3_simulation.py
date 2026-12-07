@@ -21,9 +21,11 @@ most common error on new pediatric images, docs/model_findings.md s.5); a missed
 urgency drawn from the cases predicted Normal.
 
 Output: analysis/evaluation/results/simulation_summary.csv, simulation_waits.png
-Run   : python analysis/evaluation/step3_simulation.py   (from the repository root, after step 2)
+Run   : python analysis/evaluation/step3_simulation.py                        (after step 2)
+        python analysis/evaluation/step3_simulation.py --tuned-on validation   (after step 2 validation)
 ALL TIME PARAMETERS ARE ASSUMPTIONS, NOT HOSPITAL MEASUREMENTS.
 """
+import argparse
 import math
 import random
 import statistics as st
@@ -119,6 +121,13 @@ def ci(values):
 
 
 def main():
+    global RESULTS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tuned-on", choices=["test_half", "validation"], default="test_half",
+                    help="which step-2 results to use (validation -> results/validation_tuned/)")
+    args = ap.parse_args()
+    if args.tuned_on == "validation":
+        RESULTS = RESULTS / "validation_tuned"
     df, high = load_cases()
     labels = df["label"].to_numpy()
     preds = df["pred"].to_numpy()

@@ -106,8 +106,10 @@ def main():
 
     assert client.post(f"/cases/{case_id}/done", json={}).status_code == 409   # must review first
     assert client.post(f"/cases/{case_id}/start_review").json()["status"] == "in_review"
-    r = client.post(f"/cases/{case_id}/done", json={"radiologist_label": "COVID"})
+    r = client.post(f"/cases/{case_id}/done", json={"radiologist_label": "COVID",
+                                                   "note": "Agree with AI."})
     assert r.json()["status"] == "done" and r.json()["read_at"]
+    assert r.json()["note"] == "Agree with AI."
     assert client.get("/cases").json() == []
     assert len(client.get("/cases", params={"include_done": True}).json()) == 1
     print("OK  status flow through the API")

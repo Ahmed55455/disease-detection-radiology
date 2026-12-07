@@ -84,8 +84,29 @@ stores none). API: `GET /cases/{id}/report?fmt=pdf|png`.
 - `predict()` warnings (for example a colored image) are stored in the `warnings` column
   (joined by `; `) and shown as ⚠️ in the worklist. A warning does **not** change the priority:
   the radiologist decides.
-- `done` requires the radiologist label (one of the 4 classes) and sets `read_at`.
+- `done` requires the radiologist label (one of the 4 classes) and sets `read_at`. The radiologist
+  can also write a short **note** (optional, max 500 characters); it is shown in the app, returned
+  by the API (`POST /cases/{id}/done` with `{"radiologist_label": ..., "note": ...}`) and printed
+  in the report.
+- **Filters** (AI prediction, source, only flagged) hide rows from the screen only; the queue
+  order is not changed.
+- **waiting** column = minutes since arrival (until `read_at` for done cases), `db.waiting_minutes()`.
+- **🔄 Live** switch: the table refreshes every 10 seconds and a small message pops up when a new
+  case arrives (for example from the phone).
 - Times are ISO 8601 with timezone, for example `2026-10-13T21:30:05+03:00`.
+
+## Batch upload
+
+**Upload & Analyze -> Several images**: up to 30 X-rays at once. Each one is checked and analyzed;
+images with a warning (may not be an X-ray) are held and not added, and broken files show the
+reason. The result table shows the prediction, urgency and case number of each file.
+
+## Model & Study page
+
+Shows the model test results, the cost-sensitive threshold and the simulation, read directly from
+`analysis/evaluation/results/` (no numbers are typed in the app). If
+`results/validation_tuned/` exists, the threshold tab lets you switch between the two versions.
+Re-run the analysis scripts and the page updates by itself.
 
 ## Urgency rule
 
@@ -108,8 +129,8 @@ All cases are included (also `done`, which have `read_at`).
 
 `case_id, image_path, heatmap_path, uploaded_at, read_at, predicted_class, p_covid,
 p_lung_opacity, p_normal, p_viral_pneumonia, confidence, urgency_score, status,
-radiologist_label, model_name, review_started_at, warnings, source`.
-`model_name`, `review_started_at` and `warnings` were added later; older `cases.db` files are
+radiologist_label, model_name, review_started_at, warnings, source, note`.
+`model_name`, `review_started_at`, `warnings`, `source` and `note` were added later; older `cases.db` files are
 upgraded automatically.
 
 ## REST API (FastAPI)
