@@ -12,10 +12,12 @@ import streamlit as st
 
 import auth
 import db
+import theme
 from inference import (InvalidImageError, analyze, ask_result, explain_result, load_image,
                        make_report, result_from_case)
 
 st.set_page_config(page_title="Chest X-ray Assistant", page_icon="🩻", layout="wide")
+theme.apply_theme()
 auth.init_auth()
 
 # Display names are for the screen only; code and database keep the exact class strings
@@ -167,11 +169,15 @@ DEMO_NOTICE = ("**Public demo.** Do not upload real patient images or any person
 
 def login_page():
     """Log in / sign up. Only shown when accounts are on (XRAY_AUTH=1)."""
-    _, mid, _ = st.columns([1, 1.6, 1])
-    with mid:
-        st.markdown("# 🩻 Chest X-ray Assistant")
-        st.write("AI triage for a radiologist worklist: the model reads chest X-rays, shows "
-                 "where it looked (Grad-CAM) and orders the cases by urgency.")
+    st.write("")
+    hero, form = st.columns([1.25, 1], gap="large")
+    with hero:
+        theme.scan_hero(height=520)
+    with form:
+        st.markdown("# Chest X-ray Assistant")
+        st.markdown('<p class="xr-sub">Reads chest X-rays, shows where the model looked, and '
+                    "puts the most urgent cases first in the radiologist's worklist.</p>",
+                    unsafe_allow_html=True)
         st.warning(DEMO_NOTICE)
         log_tab, sign_tab = st.tabs(["Log in", "Create account"])
         with log_tab, st.form("login"):
@@ -191,16 +197,16 @@ def login_page():
                              "I will not upload real patient images or personal data.")
             if st.form_submit_button("Create account", type="primary", width="stretch"):
                 if not ok:
-                    st.error("Please tick the box first.")
+                    st.error("Tick the box to confirm you will use sample images only.")
                 elif p != p2:
-                    st.error("The two passwords are not the same.")
+                    st.error("The two passwords are different. Type the same password twice.")
                 else:
                     try:
                         st.session_state["user"] = auth.create_user(u, p)
                         st.rerun()
                     except auth.AuthError as e:
                         st.error(str(e))
-        st.caption("Istanbul Arel University · Interdisciplinary Engineering Project · Fall 2026")
+        st.caption("Istanbul Arel University, Interdisciplinary Engineering Project, Fall 2026")
 
 
 if auth.AUTH_ENABLED and not st.session_state.get("user"):
@@ -236,7 +242,7 @@ def phone_link():
 
 # ---------------------------------------------------------------- Sidebar
 with st.sidebar:
-    st.markdown("## 🩻 Chest X-ray Assistant")
+    st.markdown("## Chest X-ray Assistant")
     st.caption("AI triage for a radiologist worklist")
     page = st.radio("Page", ["Dashboard", "Upload & Analyze", "Worklist", "Model & Study",
                              "Export"],
@@ -277,6 +283,7 @@ if page == "Dashboard":
     st.title("Dashboard")
     rows = db.get_worklist(include_done=True, owner=OWNER)
     if not rows:
+        theme.scan_hero(height=360)
         st.info("No cases yet. Go to **Upload & Analyze** to add the first X-ray.")
     else:
         df = pd.DataFrame(rows)

@@ -1,0 +1,11 @@
+# Look of the app: a dim radiology reading room where the X-ray films are the light.
+[theme]
+base = "dark"
+primaryColor = "#7FD4E6"            # phosphor cyan (monitor light), used sparingly
+backgroundColor = "#0E1621"         # reading-room blue-graphite
+secondaryBackgroundColor = "#16212E"
+textColor = "#D7DEE6"               # film grey-white
+font = "sans serif"
+
+[server]
+maxUploadSize = 12
