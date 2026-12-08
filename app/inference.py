@@ -5,6 +5,8 @@ No Streamlit here, so a FastAPI API can reuse it later.
 import io
 import os
 import sys
+import threading
+import urllib.request
 from pathlib import Path
 
 from PIL import Image, UnidentifiedImageError
@@ -45,8 +47,32 @@ def load_image(filename, data):
     return image.convert("RGB")
 
 
+CHECKPOINT = REPO_ROOT / "model" / "checkpoints" / "efficientnet_b0_8ep_best.pt"
+_download_lock = threading.Lock()
+
+
+def ensure_checkpoint():
+    """Online demo: the model file is not in GitHub, so it is downloaded once from
+    MODEL_URL (for example a Hugging Face model repo). On the laptop MODEL_URL is not set
+    and the file from Google Drive is used as before."""
+    url = os.environ.get("MODEL_URL")
+    if not url or CHECKPOINT.exists():
+        return
+    with _download_lock:
+        if CHECKPOINT.exists():                  # another user downloaded it meanwhile
+            return
+        CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
+        part = CHECKPOINT.with_suffix(".part")
+        urllib.request.urlretrieve(url, part)
+        if part.stat().st_size < 1_000_000:      # an error page, not the model
+            part.unlink()
+            raise RuntimeError("The model file could not be downloaded. Check MODEL_URL.")
+        part.replace(CHECKPOINT)
+
+
 def analyze(image):
     """Run the model. Always returns the same keys, even with an older predict()."""
+    ensure_checkpoint()
     from predict import predict          # imported here: loads PyTorch only when needed
     res = predict(image)
     probs = res["probabilities"]

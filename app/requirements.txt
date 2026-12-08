@@ -1,0 +1,15 @@
+# Used ONLY by Streamlit Community Cloud (online demo): it reads the requirements file next to
+# app/app.py first. On the laptop use the requirements.txt in the repository root.
+# CPU-only PyTorch (the cloud has no GPU), as direct wheel links for Python 3.11 on Linux:
+# choose Python 3.11 in the Streamlit Cloud "Advanced settings".
+torch @ https://download.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp311-cp311-linux_x86_64.whl
+torchvision @ https://download.pytorch.org/whl/cpu/torchvision-0.20.1%2Bcpu-cp311-cp311-linux_x86_64.whl
+numpy==2.4.6
+pandas==3.0.6
+pillow==12.3.0
+scikit-learn==1.9.1
+matplotlib==3.11.2
+grad-cam==1.5.7
+tqdm==4.70.1
+streamlit==1.68.0
+qrcode==8.2

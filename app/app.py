@@ -215,10 +215,17 @@ def save_case(img, res):
     return db.save_case(img, res, source="web", owner=OWNER)
 
 
+# Streamlit Community Cloud runs only this Streamlit app (no FastAPI phone page).
+# APP_ONLY=1: the phone opens this same site, logs in, and uses Upload (camera).
+APP_ONLY = os.environ.get("APP_ONLY", "0") == "1"
+
+
 def phone_link():
     """Link for the phone page. Online: public address + this user's token (12 h)."""
     public = os.environ.get("PUBLIC_URL") or (f"https://{os.environ['SPACE_HOST']}"
                                               if os.environ.get("SPACE_HOST") else None)
+    if APP_ONLY:
+        return public or "(set PUBLIC_URL)"
     if not auth.AUTH_ENABLED:
         return f"http://{local_ip()}:{API_PORT}/mobile"
     if "phone_token" not in st.session_state:
@@ -244,7 +251,10 @@ with st.sidebar:
         if qr:
             st.image(qr, caption="Scan with the phone camera", width=170)
         st.code(phone_url, language=None)
-        if auth.AUTH_ENABLED:
+        if APP_ONLY:
+            st.caption("Open this site on the phone and log in with the same account. "
+                       "In **Upload & Analyze**, tap **Upload**: the phone offers the camera.")
+        elif auth.AUTH_ENABLED:
             st.caption("This link is personal (your cases) and valid for 12 hours. "
                        "Do not share it.")
         else:
@@ -349,8 +359,8 @@ elif page == "Upload & Analyze":
                     st.warning(f"⚠️ Image check: {w}")
 
                 col1, col2 = st.columns(2)
-                col1.image(img, caption="Original", width=400)
-                col2.image(res["heatmap"], caption="Grad-CAM heatmap (approximate)", width=400)
+                col1.image(img, caption="Original", width="stretch")
+                col2.image(res["heatmap"], caption="Grad-CAM heatmap (approximate)", width="stretch")
 
                 st.subheader(f"AI prediction: {show(res['class'])}")
                 m1, m2, m3 = st.columns(3)
@@ -522,8 +532,8 @@ elif page == "Worklist":
         case_id = st.selectbox("Open case", ids, format_func=lambda i: f"Case #{i}")
         row = db.get_case(int(case_id))
         c1, c2 = st.columns(2)
-        c1.image(row["image_path"], caption="Original", width=400)
-        c2.image(row["heatmap_path"], caption="Grad-CAM heatmap (approximate)", width=400)
+        c1.image(row["image_path"], caption="Original", width="stretch")
+        c2.image(row["heatmap_path"], caption="Grad-CAM heatmap (approximate)", width="stretch")
         st.write(f"**Status:** {STATUS_ICON.get(row['status'], row['status'])}  |  "
                  f"**AI prediction:** {show(row['predicted_class'])} ({row['confidence']:.1%})  |  "
                  f"**Arrived:** {short_time(row['uploaded_at'])}  |  "

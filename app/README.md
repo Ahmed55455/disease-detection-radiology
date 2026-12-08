@@ -123,8 +123,21 @@ environment variable `XRAY_AUTH=1`, which the online demo uses:
 - Demo limit: 100 cases per account. A banner tells users not to upload real patient data.
 - Tests: `python app/test_auth.py`.
 
-Deployment files are in `deploy/huggingface/` (Dockerfile, nginx, start script, Space README).
-nginx serves Streamlit at `/` and the API at `/api/` (phone page: `/api/mobile`), on port 7860.
+### Online demo on Streamlit Community Cloud (free, used now)
+
+- Main file: `app/app.py`, Python 3.11. Cloud reads `app/requirements.txt` (CPU PyTorch) and
+  `packages.txt` (Linux libraries for OpenCV).
+- The model file is not in GitHub: it is downloaded once from `MODEL_URL` (a Hugging Face
+  model repo) by `inference.ensure_checkpoint()`.
+- Secrets (App -> Settings -> Secrets): see `deploy/streamlit_cloud/secrets.toml.example`
+  (`XRAY_AUTH=1`, `APP_ONLY=1`, `MODEL_URL`, `PUBLIC_URL`).
+- Streamlit Cloud runs only Streamlit, so the separate phone page is not used there
+  (`APP_ONLY=1`): the phone opens the same site, logs in, and uploads (camera) in
+  **Upload & Analyze**.
+- The cloud disk is temporary: accounts and cases are lost when the app restarts or sleeps.
+
+`deploy/huggingface/` (Docker + nginx, also serves the phone page at `/api/mobile`) is kept
+for a server that can run Docker; Hugging Face Docker Spaces now need a paid plan.
 
 ## Urgency rule
 
