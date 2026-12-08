@@ -76,11 +76,11 @@ def init_db():
                 confidence REAL, urgency_score REAL,
                 status TEXT DEFAULT 'pending', radiologist_label TEXT,
                 model_name TEXT, review_started_at TEXT, warnings TEXT, source TEXT,
-                note TEXT
+                note TEXT, owner TEXT
             )""")
         # Older cases.db files (week 1-2) do not have the new columns: add them.
         existing = {r["name"] for r in c.execute("PRAGMA table_info(cases)")}
-        for col in ("model_name", "review_started_at", "warnings", "source", "note"):
+        for col in ("model_name", "review_started_at", "warnings", "source", "note", "owner"):
             if col not in existing:
                 c.execute(f"ALTER TABLE cases ADD COLUMN {col} TEXT")
 
@@ -93,10 +93,11 @@ def urgency_score(probs):
 SOURCES = ("web", "phone", "api", "demo")
 
 
-def save_case(image, res, uploaded_at=None, source="web"):
+def save_case(image, res, uploaded_at=None, source="web", owner=None):
     """image: PIL.Image. res: output of inference.analyze(). Returns the new case_id.
     uploaded_at: ISO 8601 text; default is now (the seed script sets past times).
-    source: where the image came from: web (laptop app), phone (mobile page), api, demo."""
+    source: where the image came from: web (laptop app), phone (mobile page), api, demo.
+    owner: username when accounts are on (online demo); None on the laptop."""
     if source not in SOURCES:
         raise ValueError(f"Unknown source: {source}")
     uploaded_at = uploaded_at or now_iso()
@@ -111,12 +112,13 @@ def save_case(image, res, uploaded_at=None, source="web"):
         cur = c.execute(
             """INSERT INTO cases (image_path, heatmap_path, uploaded_at, predicted_class,
                p_covid, p_lung_opacity, p_normal, p_viral_pneumonia,
-               confidence, urgency_score, status, model_name, warnings, source)
-               VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?)""",
+               confidence, urgency_score, status, model_name, warnings, source, owner)
+               VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?,?,?,?)""",
             (str(img_path), str(hm_path), uploaded_at, res["class"],
              p["COVID"], p["Lung_Opacity"], p["Normal"], p["Viral Pneumonia"],
              res.get("confidence", p[res["class"]]), urgency_score(p),
-             res.get("model_name"), WARNING_SEP.join(res.get("warnings") or []), source),
+             res.get("model_name"), WARNING_SEP.join(res.get("warnings") or []), source,
+             owner),
         )
         return cur.lastrowid
 
@@ -156,21 +158,38 @@ ORDERS = {
 }
 
 
-def get_worklist(include_done=False, order="ai"):
-    """order='ai' (urgency) or 'fifo' (arrival time)."""
+def _owner_where(include_done, owner):
+    """WHERE part and its parameters. owner=None means all cases (laptop mode)."""
+    parts, params = [], []
+    if not include_done:
+        parts.append("status != 'done'")
+    if owner is not None:
+        parts.append("owner = ?")
+        params.append(owner)
+    return ("WHERE " + " AND ".join(parts)) if parts else "", params
+
+
+def get_worklist(include_done=False, order="ai", owner=None):
+    """order='ai' (urgency) or 'fifo' (arrival time). owner: only this user's cases."""
     if order not in ORDERS:
         raise ValueError(f"Unknown order: {order}. Use 'ai' or 'fifo'.")
-    where = "" if include_done else "WHERE status != 'done'"
+    where, params = _owner_where(include_done, owner)
     with closing(_conn()) as c:
         return [dict(r) for r in c.execute(
-            f"SELECT * FROM cases {where} ORDER BY {ORDERS[order]}")]
+            f"SELECT * FROM cases {where} ORDER BY {ORDERS[order]}", params)]
 
 
-def compare_orders(include_done=False):
+def count_cases(owner=None):
+    where, params = _owner_where(True, owner)
+    with closing(_conn()) as c:
+        return c.execute(f"SELECT COUNT(*) FROM cases {where}", params).fetchone()[0]
+
+
+def compare_orders(include_done=False, owner=None):
     """Position of each case in FIFO and in AI order (1 = read first).
     moved_up > 0 means the AI order reads this case earlier than FIFO."""
-    fifo = get_worklist(include_done, "fifo")
-    ai_pos = {r["case_id"]: i for i, r in enumerate(get_worklist(include_done, "ai"), 1)}
+    fifo = get_worklist(include_done, "fifo", owner)
+    ai_pos = {r["case_id"]: i for i, r in enumerate(get_worklist(include_done, "ai", owner), 1)}
     out = []
     for i, r in enumerate(fifo, 1):
         out.append({"case_id": r["case_id"], "source": r.get("source"),
@@ -252,11 +271,13 @@ def reset_all():
         f.unlink()
 
 
-def export_csv(path=None):
-    """Write ALL cases (including done) to CSV for Member 3. Returns the CSV text."""
+def export_csv(path=None, owner=None):
+    """Write ALL cases (including done) to CSV for Member 3. Returns the CSV text.
+    owner: only this user's cases (online demo)."""
+    where, params = _owner_where(True, owner)
     with closing(_conn()) as c:
-        rows = c.execute(f"SELECT {', '.join(EXPORT_COLUMNS)} FROM cases "
-                         "ORDER BY uploaded_at ASC, case_id ASC").fetchall()
+        rows = c.execute(f"SELECT {', '.join(EXPORT_COLUMNS)} FROM cases {where} "
+                         "ORDER BY uploaded_at ASC, case_id ASC", params).fetchall()
     import io
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")

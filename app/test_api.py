@@ -35,7 +35,7 @@ def png():
 
 
 def main():
-    assert client.get("/health").json() == {"status": "ok"}
+    assert client.get("/health").json()["status"] == "ok"
     print("OK  /health")
 
     r = client.post("/analyze", files={"file": ("x.png", png(), "image/png")})

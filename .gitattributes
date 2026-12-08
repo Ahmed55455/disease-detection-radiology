@@ -1,0 +1,2 @@
+# keep Linux line endings for the server start script
+*.sh text eol=lf

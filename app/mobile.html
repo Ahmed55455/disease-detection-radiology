@@ -171,13 +171,17 @@ async function analyze(file) {
   await send(blob, $("saveBox").checked, true);
 }
 
+// Online demo: the QR link carries the account token (?token=...); on the laptop there is none.
+const TOKEN = new URLSearchParams(location.search).get("token");
+const TQ = TOKEN ? "&token=" + encodeURIComponent(TOKEN) : "";
+
 async function send(blob, save, skipIfWarnings) {
   show("busy");
   const form = new FormData();
   form.append("file", blob, "phone_photo.jpg");
   $("busyText").textContent = "Analyzing… (the first photo can take a few seconds)";
   try {
-    const r = await fetch(`analyze?source=phone&save=${save}&skip_if_warnings=${skipIfWarnings}`,
+    const r = await fetch(`analyze?source=phone&save=${save}&skip_if_warnings=${skipIfWarnings}${TQ}`,
                           { method: "POST", body: form });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.detail || `Server error (${r.status})`);
@@ -209,12 +213,12 @@ function render(d) {
   $("explainCard").hidden = !d.explanation;
 
   if (d.case_id) {
-    $("heatmap").src = `cases/${d.case_id}/heatmap?t=${Date.now()}`;
+    $("heatmap").src = `cases/${d.case_id}/heatmap?t=${Date.now()}${TQ}`;
     $("heatmap").parentElement.hidden = false;
     $("saved").innerHTML = `<p class="ok">✅ Added to the worklist as case #${d.case_id}</p>`;
     $("links").innerHTML =
-      `<a href="cases/${d.case_id}/report?fmt=pdf" target="_blank">🖨️ Report (PDF)</a>` +
-      `<a href="cases/${d.case_id}/report?fmt=png" target="_blank">🖼️ Report (PNG)</a>`;
+      `<a href="cases/${d.case_id}/report?fmt=pdf${TQ}" target="_blank">🖨️ Report (PDF)</a>` +
+      `<a href="cases/${d.case_id}/report?fmt=png${TQ}" target="_blank">🖼️ Report (PNG)</a>`;
   } else {
     if (d.heatmap_png) {
       $("heatmap").src = "data:image/png;base64," + d.heatmap_png;

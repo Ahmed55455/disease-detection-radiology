@@ -15,6 +15,8 @@ The system assists radiologists and does not replace them. It is limited by its 
 | `mobile.html` | Phone page: take a photo of the X-ray, it is uploaded and analyzed automatically |
 | `start_all.ps1` | Starts the API and the Streamlit app together (Windows) |
 | `test_api.py` | Tests for the API with a fake model (no checkpoint needed) |
+| `auth.py` | Accounts for the online demo (sign up, log in, phone tokens); off on the laptop |
+| `test_auth.py` | Tests for accounts: each user sees only their own cases |
 | `seed_demo.py` | Fills the worklist with real test images for a demo |
 | `pick_test_images.py` | Copies a few TEST-set images from the Kaggle dataset into a demo folder |
 
@@ -108,6 +110,22 @@ Shows the model test results, the cost-sensitive threshold and the simulation, r
 `results/validation_tuned/` exists, the threshold tab lets you switch between the two versions.
 Re-run the analysis scripts and the page updates by itself.
 
+## Accounts and online demo
+
+Accounts are **off** on the laptop (nothing changes, no login). They are turned on with the
+environment variable `XRAY_AUTH=1`, which the online demo uses:
+
+- Anyone can create an account (username + password, at least 8 characters). Passwords are
+  stored only as a salted PBKDF2-SHA256 hash (`app/auth.py`).
+- Every case has an `owner`; each user sees **only their own cases** (app, API and CSV).
+- **Phone capture** gives a personal link with a token (valid 12 hours); the phone page sends
+  it with every request. API users can get a token with `POST /login`.
+- Demo limit: 100 cases per account. A banner tells users not to upload real patient data.
+- Tests: `python app/test_auth.py`.
+
+Deployment files are in `deploy/huggingface/` (Dockerfile, nginx, start script, Space README).
+nginx serves Streamlit at `/` and the API at `/api/` (phone page: `/api/mobile`), on port 7860.
+
 ## Urgency rule
 
 `urgency_score = sum(probability[class] * SEVERITY[class])`, range 0 to 1.
@@ -129,8 +147,8 @@ All cases are included (also `done`, which have `read_at`).
 
 `case_id, image_path, heatmap_path, uploaded_at, read_at, predicted_class, p_covid,
 p_lung_opacity, p_normal, p_viral_pneumonia, confidence, urgency_score, status,
-radiologist_label, model_name, review_started_at, warnings, source, note`.
-`model_name`, `review_started_at`, `warnings`, `source` and `note` were added later; older `cases.db` files are
+radiologist_label, model_name, review_started_at, warnings, source, note, owner`.
+`model_name`, `review_started_at`, `warnings`, `source`, `note` and `owner` were added later; older `cases.db` files are
 upgraded automatically.
 
 ## REST API (FastAPI)

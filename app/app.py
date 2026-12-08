@@ -3,18 +3,20 @@
 Run from the repository root:  streamlit run app/app.py
 """
 import io
+import os
 from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
+import auth
 import db
 from inference import (InvalidImageError, analyze, ask_result, explain_result, load_image,
                        make_report, result_from_case)
 
 st.set_page_config(page_title="Chest X-ray Assistant", page_icon="🩻", layout="wide")
-db.init_db()
+auth.init_auth()
 
 # Display names are for the screen only; code and database keep the exact class strings
 # (docs/interfaces.md v0.2, section 1).
@@ -158,6 +160,73 @@ TABLE_CONFIG = {
                                                format="%.2f"),
 }
 
+# ---------------------------------------------------------------- Accounts (online demo)
+DEMO_NOTICE = ("**Public demo.** Do not upload real patient images or any personal data. "
+               "Use public sample X-rays only. Data may be deleted at any time.")
+
+
+def login_page():
+    """Log in / sign up. Only shown when accounts are on (XRAY_AUTH=1)."""
+    _, mid, _ = st.columns([1, 1.6, 1])
+    with mid:
+        st.markdown("# 🩻 Chest X-ray Assistant")
+        st.write("AI triage for a radiologist worklist: the model reads chest X-rays, shows "
+                 "where it looked (Grad-CAM) and orders the cases by urgency.")
+        st.warning(DEMO_NOTICE)
+        log_tab, sign_tab = st.tabs(["Log in", "Create account"])
+        with log_tab, st.form("login"):
+            u = st.text_input("Username")
+            p = st.text_input("Password", type="password")
+            if st.form_submit_button("Log in", type="primary", width="stretch"):
+                user = auth.check_login(u, p)
+                if user:
+                    st.session_state["user"] = user
+                    st.rerun()
+                st.error("Wrong username or password.")
+        with sign_tab, st.form("signup"):
+            u = st.text_input("Choose a username", help="3-30 characters: letters, numbers, _ . -")
+            p = st.text_input("Password (at least 8 characters)", type="password")
+            p2 = st.text_input("Repeat password", type="password")
+            ok = st.checkbox("I understand this is a student demo and not a medical device. "
+                             "I will not upload real patient images or personal data.")
+            if st.form_submit_button("Create account", type="primary", width="stretch"):
+                if not ok:
+                    st.error("Please tick the box first.")
+                elif p != p2:
+                    st.error("The two passwords are not the same.")
+                else:
+                    try:
+                        st.session_state["user"] = auth.create_user(u, p)
+                        st.rerun()
+                    except auth.AuthError as e:
+                        st.error(str(e))
+        st.caption("Istanbul Arel University · Interdisciplinary Engineering Project · Fall 2026")
+
+
+if auth.AUTH_ENABLED and not st.session_state.get("user"):
+    login_page()
+    st.stop()
+OWNER = st.session_state.get("user") if auth.AUTH_ENABLED else None   # None = laptop mode
+
+
+def save_case(img, res):
+    """Save a case for the current user (raises auth.AuthError at the demo limit)."""
+    auth.check_quota(OWNER)
+    return db.save_case(img, res, source="web", owner=OWNER)
+
+
+def phone_link():
+    """Link for the phone page. Online: public address + this user's token (12 h)."""
+    public = os.environ.get("PUBLIC_URL") or (f"https://{os.environ['SPACE_HOST']}"
+                                              if os.environ.get("SPACE_HOST") else None)
+    if not auth.AUTH_ENABLED:
+        return f"http://{local_ip()}:{API_PORT}/mobile"
+    if "phone_token" not in st.session_state:
+        st.session_state["phone_token"] = auth.new_token(OWNER)
+    base = f"{public}/api" if public else f"http://{local_ip()}:{API_PORT}"
+    return f"{base}/mobile?token={st.session_state['phone_token']}"
+
+
 # ---------------------------------------------------------------- Sidebar
 with st.sidebar:
     st.markdown("## 🩻 Chest X-ray Assistant")
@@ -170,22 +239,33 @@ with st.sidebar:
                "**Classes:** COVID-19, Lung Opacity, Normal, Viral Pneumonia  \n"
                "**Explanation:** Grad-CAM (approximate)")
     with st.expander("📱 Phone capture"):
-        phone_url = f"http://{local_ip()}:{API_PORT}/mobile"
+        phone_url = phone_link()
         qr = qr_png(phone_url)
         if qr:
             st.image(qr, caption="Scan with the phone camera", width=170)
         st.code(phone_url, language=None)
-        st.caption("The phone must be on the same Wi-Fi, and the API must be running:  \n"
-                   "`uvicorn app.api:app --host 0.0.0.0 --port 8000`")
+        if auth.AUTH_ENABLED:
+            st.caption("This link is personal (your cases) and valid for 12 hours. "
+                       "Do not share it.")
+        else:
+            st.caption("The phone must be on the same Wi-Fi, and the API must be running:  \n"
+                       "`uvicorn app.api:app --host 0.0.0.0 --port 8000`")
+    if OWNER:
+        st.caption(f"👤 Signed in as **{OWNER}**")
+        if st.button("Log out", width="stretch"):
+            st.session_state.clear()
+            st.rerun()
     st.caption("Istanbul Arel University · Interdisciplinary Engineering Project · Fall 2026")
 
 st.warning("⚕️ This tool assists radiologists and does not replace them. It is limited by "
            "its training data and is not a medical diagnosis.")
+if auth.AUTH_ENABLED:
+    st.info("🌐 " + DEMO_NOTICE)
 
 # ---------------------------------------------------------------- Dashboard
 if page == "Dashboard":
     st.title("Dashboard")
-    rows = db.get_worklist(include_done=True)
+    rows = db.get_worklist(include_done=True, owner=OWNER)
     if not rows:
         st.info("No cases yet. Go to **Upload & Analyze** to add the first X-ray.")
     else:
@@ -206,7 +286,7 @@ if page == "Dashboard":
             st.bar_chart(by_class, horizontal=True, x_label="cases", y_label="")
         with right:
             st.subheader("Next cases to read (AI priority)")
-            nxt = db.get_worklist()[:5]
+            nxt = db.get_worklist(owner=OWNER)[:5]
             if nxt:
                 st.dataframe(case_table(nxt)[["#", "case", "AI prediction", "urgency", "status"]],
                              hide_index=True, column_config=TABLE_CONFIG,
@@ -294,11 +374,17 @@ elif page == "Upload & Analyze":
                              "4 classes, even for an image that is not an X-ray, so this prediction is "
                              "not reliable. It was not added to the worklist.")
                     if st.button("It is a chest X-ray: add anyway"):
-                        st.session_state["saved"] = db.save_case(img, res, source="web")
-                        st.rerun()
+                        try:
+                            st.session_state["saved"] = save_case(img, res)
+                            st.rerun()
+                        except auth.AuthError as e:
+                            st.error(str(e))
                 elif st.button("➕ Add to worklist", type="primary"):
-                    st.session_state["saved"] = db.save_case(img, res, source="web")
-                    st.rerun()
+                    try:
+                        st.session_state["saved"] = save_case(img, res)
+                        st.rerun()
+                    except auth.AuthError as e:
+                        st.error(str(e))
 
     with batch_tab:
         files = st.file_uploader("Upload several chest X-rays (PNG or JPG, max 10 MB each)",
@@ -320,8 +406,8 @@ elif page == "Upload & Analyze":
                     if res["warnings"]:
                         row["result"] = "⛔ held: may not be a chest X-ray (not added)"
                     else:
-                        row["result"] = f"✅ added as case #{db.save_case(img, res, source='web')}"
-                except InvalidImageError as e:
+                        row["result"] = f"✅ added as case #{save_case(img, res)}"
+                except (InvalidImageError, auth.AuthError) as e:
                     row["result"] = f"❌ {e}"
                 except Exception as e:                  # one bad file must not stop the batch
                     row["result"] = f"❌ analysis failed: {e}"
@@ -360,19 +446,24 @@ elif page == "Worklist":
 
     @st.fragment(run_every=10 if live else None)
     def live_table():
-        newest = max((r["case_id"] for r in db.get_worklist(include_done=True)), default=0)
+        newest = max((r["case_id"] for r in db.get_worklist(include_done=True, owner=OWNER)),
+                     default=0)
         seen = st.session_state.get("newest_seen")
         if seen is not None and newest > seen:
-            for r in db.get_worklist(include_done=True, order="fifo"):
+            for r in db.get_worklist(include_done=True, order="fifo", owner=OWNER):
                 if r["case_id"] > seen:
                     st.toast(f"{SOURCE_ICON.get(r.get('source'), '')} New case #{r['case_id']}: "
                              f"{show(r['predicted_class'])}", icon="🩻")
         st.session_state["newest_seen"] = newest
+        if newest == 0:
+            st.info("No cases yet. Go to **Upload & Analyze** to add the first X-ray.")
+            return
 
         if view == "Compare FIFO vs AI":
             st.info("Visual illustration of the reading order only. "
                     "Waiting-time results come from the simulation study.")
-            cmp = pd.DataFrame([r for r in db.compare_orders(include_done=show_done) if keep(r)])
+            cmp = pd.DataFrame([r for r in db.compare_orders(include_done=show_done, owner=OWNER)
+                                if keep(r)])
             if cmp.empty:
                 st.info("No cases match the filters.")
                 return
@@ -403,7 +494,8 @@ elif page == "Worklist":
                        "filters). 'moved up' = how many places earlier the AI order reads the "
                        "case compared with FIFO.")
         else:
-            rows = [r for r in db.get_worklist(include_done=show_done, order=order) if keep(r)]
+            rows = [r for r in db.get_worklist(include_done=show_done, order=order, owner=OWNER)
+                    if keep(r)]
             if not rows:
                 st.info("No cases match the filters.")
                 return
@@ -421,9 +513,9 @@ elif page == "Worklist":
     live_table()
 
     if view == "Compare FIFO vs AI":
-        ids = [r["case_id"] for r in db.compare_orders(include_done=show_done) if keep(r)]
+        ids = [r["case_id"] for r in db.compare_orders(include_done=show_done, owner=OWNER) if keep(r)]
     else:
-        ids = [r["case_id"] for r in db.get_worklist(include_done=show_done, order=order)
+        ids = [r["case_id"] for r in db.get_worklist(include_done=show_done, order=order, owner=OWNER)
                if keep(r)]
     if ids:
         st.divider()
@@ -598,7 +690,7 @@ else:
     st.title("Export for the simulation")
     st.write("Columns: `" + ", ".join(db.EXPORT_COLUMNS) + "`. All cases, including done. "
              "Times are ISO 8601.")
-    csv_text = db.export_csv()
+    csv_text = db.export_csv(owner=OWNER)
     st.dataframe(pd.read_csv(io.StringIO(csv_text)), hide_index=True, width="stretch")
     st.download_button("⬇️ Download worklist.csv", csv_text, file_name="worklist.csv",
                        mime="text/csv", type="primary")
