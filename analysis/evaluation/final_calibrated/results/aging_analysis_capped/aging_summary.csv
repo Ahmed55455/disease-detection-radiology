@@ -1,0 +1,361 @@
+scenario,strategy,metric,mean,ci95_half_width
+High load,AI + Aging 0.001,"95th percentile wait, all cases",264.509,41.965
+High load,AI + Aging 0.001,"95th percentile wait, true Normal",330.421,43.599
+High load,AI + Aging 0.001,"mean time to diagnosis, true COVID",12.395,0.197
+High load,AI + Aging 0.001,"mean wait, all cases",54.921,8.148
+High load,AI + Aging 0.001,"mean wait, true COVID",6.383,0.151
+High load,AI + Aging 0.001,"mean wait, true Lung_Opacity",19.802,4.304
+High load,AI + Aging 0.001,"mean wait, true Normal",98.704,14.517
+High load,AI + Aging 0.001,"mean wait, true Viral Pneumonia",8.653,1.078
+High load,AI + Aging 0.001,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.001,true disease labeled STANDARD: mean wait,93.353,15.42
+High load,AI + Aging 0.001 cap 0.1,"95th percentile wait, all cases",206.744,28.898
+High load,AI + Aging 0.001 cap 0.1,"95th percentile wait, true Normal",398.136,100.737
+High load,AI + Aging 0.001 cap 0.1,"mean time to diagnosis, true COVID",12.403,0.216
+High load,AI + Aging 0.001 cap 0.1,"mean wait, all cases",55.148,8.485
+High load,AI + Aging 0.001 cap 0.1,"mean wait, true COVID",6.391,0.165
+High load,AI + Aging 0.001 cap 0.1,"mean wait, true Lung_Opacity",13.835,0.482
+High load,AI + Aging 0.001 cap 0.1,"mean wait, true Normal",102.761,17.318
+High load,AI + Aging 0.001 cap 0.1,"mean wait, true Viral Pneumonia",8.13,0.381
+High load,AI + Aging 0.001 cap 0.1,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.001 cap 0.1,true disease labeled STANDARD: mean wait,58.387,7.074
+High load,AI + Aging 0.001 cap 0.25,"95th percentile wait, all cases",230.153,22.696
+High load,AI + Aging 0.001 cap 0.25,"95th percentile wait, true Normal",334.737,74.462
+High load,AI + Aging 0.001 cap 0.25,"mean time to diagnosis, true COVID",12.37,0.205
+High load,AI + Aging 0.001 cap 0.25,"mean wait, all cases",55.104,8.443
+High load,AI + Aging 0.001 cap 0.25,"mean wait, true COVID",6.358,0.159
+High load,AI + Aging 0.001 cap 0.25,"mean wait, true Lung_Opacity",14.993,0.679
+High load,AI + Aging 0.001 cap 0.25,"mean wait, true Normal",102.003,17.125
+High load,AI + Aging 0.001 cap 0.25,"mean wait, true Viral Pneumonia",8.099,0.343
+High load,AI + Aging 0.001 cap 0.25,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.001 cap 0.25,true disease labeled STANDARD: mean wait,83.272,11.289
+High load,AI + Aging 0.001 cap 0.5,"95th percentile wait, all cases",258.871,35.861
+High load,AI + Aging 0.001 cap 0.5,"95th percentile wait, true Normal",328.045,41.174
+High load,AI + Aging 0.001 cap 0.5,"mean time to diagnosis, true COVID",12.384,0.196
+High load,AI + Aging 0.001 cap 0.5,"mean wait, all cases",55.004,8.239
+High load,AI + Aging 0.001 cap 0.5,"mean wait, true COVID",6.373,0.149
+High load,AI + Aging 0.001 cap 0.5,"mean wait, true Lung_Opacity",18.652,2.802
+High load,AI + Aging 0.001 cap 0.5,"mean wait, true Normal",99.622,15.443
+High load,AI + Aging 0.001 cap 0.5,"mean wait, true Viral Pneumonia",8.159,0.342
+High load,AI + Aging 0.001 cap 0.5,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.001 cap 0.5,true disease labeled STANDARD: mean wait,92.892,15.118
+High load,AI + Aging 0.003,"95th percentile wait, all cases",219.553,29.54
+High load,AI + Aging 0.003,"95th percentile wait, true Normal",258.129,29.953
+High load,AI + Aging 0.003,"mean time to diagnosis, true COVID",15.675,2.922
+High load,AI + Aging 0.003,"mean wait, all cases",54.999,8.182
+High load,AI + Aging 0.003,"mean wait, true COVID",9.663,2.93
+High load,AI + Aging 0.003,"mean wait, true Lung_Opacity",35.729,7.584
+High load,AI + Aging 0.003,"mean wait, true Normal",87.035,11.087
+High load,AI + Aging 0.003,"mean wait, true Viral Pneumonia",18.447,5.022
+High load,AI + Aging 0.003,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.003,true disease labeled STANDARD: mean wait,85.373,11.969
+High load,AI + Aging 0.003 cap 0.1,"95th percentile wait, all cases",224.851,32.47
+High load,AI + Aging 0.003 cap 0.1,"95th percentile wait, true Normal",463.209,112.358
+High load,AI + Aging 0.003 cap 0.1,"mean time to diagnosis, true COVID",12.412,0.195
+High load,AI + Aging 0.003 cap 0.1,"mean wait, all cases",54.798,8.56
+High load,AI + Aging 0.003 cap 0.1,"mean wait, true COVID",6.4,0.147
+High load,AI + Aging 0.003 cap 0.1,"mean wait, true Lung_Opacity",13.492,0.468
+High load,AI + Aging 0.003 cap 0.1,"mean wait, true Normal",102.229,17.516
+High load,AI + Aging 0.003 cap 0.1,"mean wait, true Viral Pneumonia",8.177,0.325
+High load,AI + Aging 0.003 cap 0.1,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.003 cap 0.1,true disease labeled STANDARD: mean wait,45.876,5.535
+High load,AI + Aging 0.003 cap 0.25,"95th percentile wait, all cases",198.663,26.973
+High load,AI + Aging 0.003 cap 0.25,"95th percentile wait, true Normal",392.285,105.296
+High load,AI + Aging 0.003 cap 0.25,"mean time to diagnosis, true COVID",12.438,0.216
+High load,AI + Aging 0.003 cap 0.25,"mean wait, all cases",54.958,8.476
+High load,AI + Aging 0.003 cap 0.25,"mean wait, true COVID",6.426,0.169
+High load,AI + Aging 0.003 cap 0.25,"mean wait, true Lung_Opacity",14.558,0.565
+High load,AI + Aging 0.003 cap 0.25,"mean wait, true Normal",101.907,17.264
+High load,AI + Aging 0.003 cap 0.25,"mean wait, true Viral Pneumonia",8.288,0.356
+High load,AI + Aging 0.003 cap 0.25,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.003 cap 0.25,true disease labeled STANDARD: mean wait,62.12,7.411
+High load,AI + Aging 0.003 cap 0.5,"95th percentile wait, all cases",192.508,19.084
+High load,AI + Aging 0.003 cap 0.5,"95th percentile wait, true Normal",306.912,78.927
+High load,AI + Aging 0.003 cap 0.5,"mean time to diagnosis, true COVID",12.585,0.222
+High load,AI + Aging 0.003 cap 0.5,"mean wait, all cases",55.081,8.494
+High load,AI + Aging 0.003 cap 0.5,"mean wait, true COVID",6.574,0.193
+High load,AI + Aging 0.003 cap 0.5,"mean wait, true Lung_Opacity",23.105,2.189
+High load,AI + Aging 0.003 cap 0.5,"mean wait, true Normal",97.038,16.327
+High load,AI + Aging 0.003 cap 0.5,"mean wait, true Viral Pneumonia",8.523,0.383
+High load,AI + Aging 0.003 cap 0.5,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.003 cap 0.5,true disease labeled STANDARD: mean wait,78.496,9.399
+High load,AI + Aging 0.005,"95th percentile wait, all cases",197.899,27.272
+High load,AI + Aging 0.005,"95th percentile wait, true Normal",229.343,27.963
+High load,AI + Aging 0.005,"mean time to diagnosis, true COVID",21.521,4.846
+High load,AI + Aging 0.005,"mean wait, all cases",54.981,8.185
+High load,AI + Aging 0.005,"mean wait, true COVID",15.509,4.852
+High load,AI + Aging 0.005,"mean wait, true Lung_Opacity",42.631,8.04
+High load,AI + Aging 0.005,"mean wait, true Normal",79.802,9.862
+High load,AI + Aging 0.005,"mean wait, true Viral Pneumonia",26.653,6.247
+High load,AI + Aging 0.005,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.005,true disease labeled STANDARD: mean wait,78.551,10.211
+High load,AI + Aging 0.005 cap 0.1,"95th percentile wait, all cases",231.278,31.993
+High load,AI + Aging 0.005 cap 0.1,"95th percentile wait, true Normal",479.964,111.826
+High load,AI + Aging 0.005 cap 0.1,"mean time to diagnosis, true COVID",12.369,0.179
+High load,AI + Aging 0.005 cap 0.1,"mean wait, all cases",54.937,8.531
+High load,AI + Aging 0.005 cap 0.1,"mean wait, true COVID",6.357,0.131
+High load,AI + Aging 0.005 cap 0.1,"mean wait, true Lung_Opacity",13.498,0.468
+High load,AI + Aging 0.005 cap 0.1,"mean wait, true Normal",102.536,17.457
+High load,AI + Aging 0.005 cap 0.1,"mean wait, true Viral Pneumonia",8.116,0.328
+High load,AI + Aging 0.005 cap 0.1,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.005 cap 0.1,true disease labeled STANDARD: mean wait,42.598,6.131
+High load,AI + Aging 0.005 cap 0.25,"95th percentile wait, all cases",210.626,30.743
+High load,AI + Aging 0.005 cap 0.25,"95th percentile wait, true Normal",431.71,109.425
+High load,AI + Aging 0.005 cap 0.25,"mean time to diagnosis, true COVID",12.362,0.212
+High load,AI + Aging 0.005 cap 0.25,"mean wait, all cases",54.947,8.567
+High load,AI + Aging 0.005 cap 0.25,"mean wait, true COVID",6.35,0.166
+High load,AI + Aging 0.005 cap 0.25,"mean wait, true Lung_Opacity",14.148,0.531
+High load,AI + Aging 0.005 cap 0.25,"mean wait, true Normal",102.155,17.464
+High load,AI + Aging 0.005 cap 0.25,"mean wait, true Viral Pneumonia",8.272,0.321
+High load,AI + Aging 0.005 cap 0.25,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.005 cap 0.25,true disease labeled STANDARD: mean wait,54.097,6.737
+High load,AI + Aging 0.005 cap 0.5,"95th percentile wait, all cases",180.185,23.321
+High load,AI + Aging 0.005 cap 0.5,"95th percentile wait, true Normal",341.242,87.99
+High load,AI + Aging 0.005 cap 0.5,"mean time to diagnosis, true COVID",12.521,0.21
+High load,AI + Aging 0.005 cap 0.5,"mean wait, all cases",54.984,8.503
+High load,AI + Aging 0.005 cap 0.5,"mean wait, true COVID",6.509,0.173
+High load,AI + Aging 0.005 cap 0.5,"mean wait, true Lung_Opacity",22.266,1.581
+High load,AI + Aging 0.005 cap 0.5,"mean wait, true Normal",97.279,16.726
+High load,AI + Aging 0.005 cap 0.5,"mean wait, true Viral Pneumonia",9.107,0.474
+High load,AI + Aging 0.005 cap 0.5,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.005 cap 0.5,true disease labeled STANDARD: mean wait,66.131,7.948
+High load,AI + Aging 0.01,"95th percentile wait, all cases",180.076,27.176
+High load,AI + Aging 0.01,"95th percentile wait, true Normal",200.397,27.815
+High load,AI + Aging 0.01,"mean time to diagnosis, true COVID",32.609,6.681
+High load,AI + Aging 0.01,"mean wait, all cases",54.933,8.175
+High load,AI + Aging 0.01,"mean wait, true COVID",26.598,6.683
+High load,AI + Aging 0.01,"mean wait, true Lung_Opacity",48.765,8.211
+High load,AI + Aging 0.01,"mean wait, true Normal",70.769,8.874
+High load,AI + Aging 0.01,"mean wait, true Viral Pneumonia",37.563,7.285
+High load,AI + Aging 0.01,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.01,true disease labeled STANDARD: mean wait,69.419,9.123
+High load,AI + Aging 0.01 cap 0.1,"95th percentile wait, all cases",235.416,32.182
+High load,AI + Aging 0.01 cap 0.1,"95th percentile wait, true Normal",496.349,114.586
+High load,AI + Aging 0.01 cap 0.1,"mean time to diagnosis, true COVID",12.388,0.208
+High load,AI + Aging 0.01 cap 0.1,"mean wait, all cases",54.948,8.573
+High load,AI + Aging 0.01 cap 0.1,"mean wait, true COVID",6.377,0.159
+High load,AI + Aging 0.01 cap 0.1,"mean wait, true Lung_Opacity",13.514,0.484
+High load,AI + Aging 0.01 cap 0.1,"mean wait, true Normal",102.532,17.519
+High load,AI + Aging 0.01 cap 0.1,"mean wait, true Viral Pneumonia",8.189,0.327
+High load,AI + Aging 0.01 cap 0.1,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.01 cap 0.1,true disease labeled STANDARD: mean wait,38.614,6.839
+High load,AI + Aging 0.01 cap 0.25,"95th percentile wait, all cases",224.322,32.273
+High load,AI + Aging 0.01 cap 0.25,"95th percentile wait, true Normal",466.236,112.535
+High load,AI + Aging 0.01 cap 0.25,"mean time to diagnosis, true COVID",12.435,0.203
+High load,AI + Aging 0.01 cap 0.25,"mean wait, all cases",54.836,8.54
+High load,AI + Aging 0.01 cap 0.25,"mean wait, true COVID",6.423,0.154
+High load,AI + Aging 0.01 cap 0.25,"mean wait, true Lung_Opacity",13.784,0.471
+High load,AI + Aging 0.01 cap 0.25,"mean wait, true Normal",102.096,17.476
+High load,AI + Aging 0.01 cap 0.25,"mean wait, true Viral Pneumonia",8.41,0.32
+High load,AI + Aging 0.01 cap 0.25,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.01 cap 0.25,true disease labeled STANDARD: mean wait,45.254,5.917
+High load,AI + Aging 0.01 cap 0.5,"95th percentile wait, all cases",197.182,28.821
+High load,AI + Aging 0.01 cap 0.5,"95th percentile wait, true Normal",405.432,104.079
+High load,AI + Aging 0.01 cap 0.5,"mean time to diagnosis, true COVID",12.504,0.224
+High load,AI + Aging 0.01 cap 0.5,"mean wait, all cases",54.908,8.462
+High load,AI + Aging 0.01 cap 0.5,"mean wait, true COVID",6.492,0.187
+High load,AI + Aging 0.01 cap 0.5,"mean wait, true Lung_Opacity",19.532,0.941
+High load,AI + Aging 0.01 cap 0.5,"mean wait, true Normal",98.658,17.021
+High load,AI + Aging 0.01 cap 0.5,"mean wait, true Viral Pneumonia",9.724,0.379
+High load,AI + Aging 0.01 cap 0.5,true disease labeled STANDARD: count,25.0,0.0
+High load,AI + Aging 0.01 cap 0.5,true disease labeled STANDARD: mean wait,53.127,6.35
+High load,AI priority,"95th percentile wait, all cases",241.045,32.411
+High load,AI priority,"95th percentile wait, true Normal",512.239,114.227
+High load,AI priority,"mean time to diagnosis, true COVID",12.39,0.221
+High load,AI priority,"mean wait, all cases",55.001,8.573
+High load,AI priority,"mean wait, true COVID",6.378,0.181
+High load,AI priority,"mean wait, true Lung_Opacity",13.279,0.507
+High load,AI priority,"mean wait, true Normal",102.793,17.512
+High load,AI priority,"mean wait, true Viral Pneumonia",8.093,0.315
+High load,AI priority,true disease labeled STANDARD: count,25.0,0.0
+High load,AI priority,true disease labeled STANDARD: mean wait,34.761,7.018
+High load,FIFO,"95th percentile wait, all cases",171.406,27.642
+High load,FIFO,"95th percentile wait, true Normal",171.679,27.756
+High load,FIFO,"mean time to diagnosis, true COVID",61.374,8.284
+High load,FIFO,"mean wait, all cases",54.914,8.18
+High load,FIFO,"mean wait, true COVID",55.362,8.284
+High load,FIFO,"mean wait, true Lung_Opacity",54.668,8.297
+High load,FIFO,"mean wait, true Normal",54.952,8.174
+High load,FIFO,"mean wait, true Viral Pneumonia",54.543,7.832
+High load,FIFO,true disease labeled STANDARD: count,25.0,0.0
+High load,FIFO,true disease labeled STANDARD: mean wait,54.231,8.109
+Normal load,AI + Aging 0.001,"95th percentile wait, all cases",85.342,6.56
+Normal load,AI + Aging 0.001,"95th percentile wait, true Normal",123.651,11.757
+Normal load,AI + Aging 0.001,"mean time to diagnosis, true COVID",11.134,0.195
+Normal load,AI + Aging 0.001,"mean wait, all cases",17.913,1.173
+Normal load,AI + Aging 0.001,"mean wait, true COVID",5.122,0.164
+Normal load,AI + Aging 0.001,"mean wait, true Lung_Opacity",9.328,0.284
+Normal load,AI + Aging 0.001,"mean wait, true Normal",28.994,2.232
+Normal load,AI + Aging 0.001,"mean wait, true Viral Pneumonia",6.184,0.219
+Normal load,AI + Aging 0.001,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.001,true disease labeled STANDARD: mean wait,25.386,4.56
+Normal load,AI + Aging 0.001 cap 0.1,"95th percentile wait, all cases",81.259,4.32
+Normal load,AI + Aging 0.001 cap 0.1,"95th percentile wait, true Normal",110.336,7.073
+Normal load,AI + Aging 0.001 cap 0.1,"mean time to diagnosis, true COVID",11.098,0.189
+Normal load,AI + Aging 0.001 cap 0.1,"mean wait, all cases",17.93,1.194
+Normal load,AI + Aging 0.001 cap 0.1,"mean wait, true COVID",5.087,0.153
+Normal load,AI + Aging 0.001 cap 0.1,"mean wait, true Lung_Opacity",9.218,0.25
+Normal load,AI + Aging 0.001 cap 0.1,"mean wait, true Normal",29.102,2.311
+Normal load,AI + Aging 0.001 cap 0.1,"mean wait, true Viral Pneumonia",6.219,0.23
+Normal load,AI + Aging 0.001 cap 0.1,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.001 cap 0.1,true disease labeled STANDARD: mean wait,23.429,3.898
+Normal load,AI + Aging 0.001 cap 0.25,"95th percentile wait, all cases",85.262,6.479
+Normal load,AI + Aging 0.001 cap 0.25,"95th percentile wait, true Normal",123.358,11.482
+Normal load,AI + Aging 0.001 cap 0.25,"mean time to diagnosis, true COVID",11.13,0.193
+Normal load,AI + Aging 0.001 cap 0.25,"mean wait, all cases",17.901,1.161
+Normal load,AI + Aging 0.001 cap 0.25,"mean wait, true COVID",5.119,0.162
+Normal load,AI + Aging 0.001 cap 0.25,"mean wait, true Lung_Opacity",9.314,0.278
+Normal load,AI + Aging 0.001 cap 0.25,"mean wait, true Normal",28.98,2.213
+Normal load,AI + Aging 0.001 cap 0.25,"mean wait, true Viral Pneumonia",6.181,0.218
+Normal load,AI + Aging 0.001 cap 0.25,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.001 cap 0.25,true disease labeled STANDARD: mean wait,25.274,4.464
+Normal load,AI + Aging 0.001 cap 0.5,"95th percentile wait, all cases",85.342,6.56
+Normal load,AI + Aging 0.001 cap 0.5,"95th percentile wait, true Normal",123.651,11.757
+Normal load,AI + Aging 0.001 cap 0.5,"mean time to diagnosis, true COVID",11.134,0.195
+Normal load,AI + Aging 0.001 cap 0.5,"mean wait, all cases",17.913,1.173
+Normal load,AI + Aging 0.001 cap 0.5,"mean wait, true COVID",5.122,0.164
+Normal load,AI + Aging 0.001 cap 0.5,"mean wait, true Lung_Opacity",9.328,0.284
+Normal load,AI + Aging 0.001 cap 0.5,"mean wait, true Normal",28.994,2.232
+Normal load,AI + Aging 0.001 cap 0.5,"mean wait, true Viral Pneumonia",6.184,0.219
+Normal load,AI + Aging 0.001 cap 0.5,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.001 cap 0.5,true disease labeled STANDARD: mean wait,25.386,4.56
+Normal load,AI + Aging 0.003,"95th percentile wait, all cases",84.428,6.596
+Normal load,AI + Aging 0.003,"95th percentile wait, true Normal",116.813,9.573
+Normal load,AI + Aging 0.003,"mean time to diagnosis, true COVID",11.143,0.173
+Normal load,AI + Aging 0.003,"mean wait, all cases",17.92,1.17
+Normal load,AI + Aging 0.003,"mean wait, true COVID",5.131,0.136
+Normal load,AI + Aging 0.003,"mean wait, true Lung_Opacity",10.624,0.731
+Normal load,AI + Aging 0.003,"mean wait, true Normal",28.199,1.965
+Normal load,AI + Aging 0.003,"mean wait, true Viral Pneumonia",6.499,0.318
+Normal load,AI + Aging 0.003,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.003,true disease labeled STANDARD: mean wait,27.299,4.259
+Normal load,AI + Aging 0.003 cap 0.1,"95th percentile wait, all cases",71.639,4.177
+Normal load,AI + Aging 0.003 cap 0.1,"95th percentile wait, true Normal",113.113,8.178
+Normal load,AI + Aging 0.003 cap 0.1,"mean time to diagnosis, true COVID",11.118,0.181
+Normal load,AI + Aging 0.003 cap 0.1,"mean wait, all cases",17.83,1.187
+Normal load,AI + Aging 0.003 cap 0.1,"mean wait, true COVID",5.107,0.143
+Normal load,AI + Aging 0.003 cap 0.1,"mean wait, true Lung_Opacity",9.18,0.257
+Normal load,AI + Aging 0.003 cap 0.1,"mean wait, true Normal",28.895,2.307
+Normal load,AI + Aging 0.003 cap 0.1,"mean wait, true Viral Pneumonia",6.341,0.249
+Normal load,AI + Aging 0.003 cap 0.1,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.003 cap 0.1,true disease labeled STANDARD: mean wait,22.024,3.332
+Normal load,AI + Aging 0.003 cap 0.25,"95th percentile wait, all cases",77.931,3.838
+Normal load,AI + Aging 0.003 cap 0.25,"95th percentile wait, true Normal",105.517,6.93
+Normal load,AI + Aging 0.003 cap 0.25,"mean time to diagnosis, true COVID",11.119,0.176
+Normal load,AI + Aging 0.003 cap 0.25,"mean wait, all cases",17.899,1.169
+Normal load,AI + Aging 0.003 cap 0.25,"mean wait, true COVID",5.107,0.139
+Normal load,AI + Aging 0.003 cap 0.25,"mean wait, true Lung_Opacity",9.38,0.265
+Normal load,AI + Aging 0.003 cap 0.25,"mean wait, true Normal",28.923,2.264
+Normal load,AI + Aging 0.003 cap 0.25,"mean wait, true Viral Pneumonia",6.321,0.236
+Normal load,AI + Aging 0.003 cap 0.25,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.003 cap 0.25,true disease labeled STANDARD: mean wait,25.573,3.77
+Normal load,AI + Aging 0.003 cap 0.5,"95th percentile wait, all cases",83.303,6.001
+Normal load,AI + Aging 0.003 cap 0.5,"95th percentile wait, true Normal",115.748,8.713
+Normal load,AI + Aging 0.003 cap 0.5,"mean time to diagnosis, true COVID",11.136,0.17
+Normal load,AI + Aging 0.003 cap 0.5,"mean wait, all cases",17.926,1.17
+Normal load,AI + Aging 0.003 cap 0.5,"mean wait, true COVID",5.124,0.134
+Normal load,AI + Aging 0.003 cap 0.5,"mean wait, true Lung_Opacity",10.268,0.51
+Normal load,AI + Aging 0.003 cap 0.5,"mean wait, true Normal",28.444,2.094
+Normal load,AI + Aging 0.003 cap 0.5,"mean wait, true Viral Pneumonia",6.353,0.256
+Normal load,AI + Aging 0.003 cap 0.5,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.003 cap 0.5,true disease labeled STANDARD: mean wait,27.054,4.16
+Normal load,AI + Aging 0.005,"95th percentile wait, all cases",83.059,5.953
+Normal load,AI + Aging 0.005,"95th percentile wait, true Normal",107.27,7.158
+Normal load,AI + Aging 0.005,"mean time to diagnosis, true COVID",11.302,0.268
+Normal load,AI + Aging 0.005,"mean wait, all cases",17.929,1.17
+Normal load,AI + Aging 0.005,"mean wait, true COVID",5.29,0.249
+Normal load,AI + Aging 0.005,"mean wait, true Lung_Opacity",12.071,0.969
+Normal load,AI + Aging 0.005,"mean wait, true Normal",27.202,1.754
+Normal load,AI + Aging 0.005,"mean wait, true Viral Pneumonia",7.31,0.589
+Normal load,AI + Aging 0.005,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.005,true disease labeled STANDARD: mean wait,26.596,3.964
+Normal load,AI + Aging 0.005 cap 0.1,"95th percentile wait, all cases",73.186,4.161
+Normal load,AI + Aging 0.005 cap 0.1,"95th percentile wait, true Normal",117.594,8.59
+Normal load,AI + Aging 0.005 cap 0.1,"mean time to diagnosis, true COVID",11.105,0.177
+Normal load,AI + Aging 0.005 cap 0.1,"mean wait, all cases",17.809,1.144
+Normal load,AI + Aging 0.005 cap 0.1,"mean wait, true COVID",5.094,0.138
+Normal load,AI + Aging 0.005 cap 0.1,"mean wait, true Lung_Opacity",9.124,0.251
+Normal load,AI + Aging 0.005 cap 0.1,"mean wait, true Normal",28.895,2.219
+Normal load,AI + Aging 0.005 cap 0.1,"mean wait, true Viral Pneumonia",6.297,0.263
+Normal load,AI + Aging 0.005 cap 0.1,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.005 cap 0.1,true disease labeled STANDARD: mean wait,20.617,3.216
+Normal load,AI + Aging 0.005 cap 0.25,"95th percentile wait, all cases",70.598,3.937
+Normal load,AI + Aging 0.005 cap 0.25,"95th percentile wait, true Normal",106.563,7.929
+Normal load,AI + Aging 0.005 cap 0.25,"mean time to diagnosis, true COVID",11.131,0.172
+Normal load,AI + Aging 0.005 cap 0.25,"mean wait, all cases",17.857,1.188
+Normal load,AI + Aging 0.005 cap 0.25,"mean wait, true COVID",5.12,0.138
+Normal load,AI + Aging 0.005 cap 0.25,"mean wait, true Lung_Opacity",9.425,0.278
+Normal load,AI + Aging 0.005 cap 0.25,"mean wait, true Normal",28.802,2.299
+Normal load,AI + Aging 0.005 cap 0.25,"mean wait, true Viral Pneumonia",6.351,0.234
+Normal load,AI + Aging 0.005 cap 0.25,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.005 cap 0.25,true disease labeled STANDARD: mean wait,24.693,3.733
+Normal load,AI + Aging 0.005 cap 0.5,"95th percentile wait, all cases",79.123,4.316
+Normal load,AI + Aging 0.005 cap 0.5,"95th percentile wait, true Normal",102.677,5.522
+Normal load,AI + Aging 0.005 cap 0.5,"mean time to diagnosis, true COVID",11.151,0.182
+Normal load,AI + Aging 0.005 cap 0.5,"mean wait, all cases",17.9,1.151
+Normal load,AI + Aging 0.005 cap 0.5,"mean wait, true COVID",5.139,0.145
+Normal load,AI + Aging 0.005 cap 0.5,"mean wait, true Lung_Opacity",10.813,0.51
+Normal load,AI + Aging 0.005 cap 0.5,"mean wait, true Normal",28.051,2.049
+Normal load,AI + Aging 0.005 cap 0.5,"mean wait, true Viral Pneumonia",6.455,0.284
+Normal load,AI + Aging 0.005 cap 0.5,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.005 cap 0.5,true disease labeled STANDARD: mean wait,26.211,3.891
+Normal load,AI + Aging 0.01,"95th percentile wait, all cases",76.042,5.095
+Normal load,AI + Aging 0.01,"95th percentile wait, true Normal",92.33,5.876
+Normal load,AI + Aging 0.01,"mean time to diagnosis, true COVID",12.532,0.642
+Normal load,AI + Aging 0.01,"mean wait, all cases",17.955,1.176
+Normal load,AI + Aging 0.01,"mean wait, true COVID",6.52,0.635
+Normal load,AI + Aging 0.01,"mean wait, true Lung_Opacity",14.367,1.13
+Normal load,AI + Aging 0.01,"mean wait, true Normal",25.152,1.506
+Normal load,AI + Aging 0.01,"mean wait, true Viral Pneumonia",9.755,0.878
+Normal load,AI + Aging 0.01,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.01,true disease labeled STANDARD: mean wait,24.842,3.263
+Normal load,AI + Aging 0.01 cap 0.1,"95th percentile wait, all cases",75.192,4.124
+Normal load,AI + Aging 0.01 cap 0.1,"95th percentile wait, true Normal",121.603,8.972
+Normal load,AI + Aging 0.01 cap 0.1,"mean time to diagnosis, true COVID",11.097,0.177
+Normal load,AI + Aging 0.01 cap 0.1,"mean wait, all cases",17.911,1.202
+Normal load,AI + Aging 0.01 cap 0.1,"mean wait, true COVID",5.086,0.14
+Normal load,AI + Aging 0.01 cap 0.1,"mean wait, true Lung_Opacity",9.146,0.269
+Normal load,AI + Aging 0.01 cap 0.1,"mean wait, true Normal",29.093,2.342
+Normal load,AI + Aging 0.01 cap 0.1,"mean wait, true Viral Pneumonia",6.314,0.275
+Normal load,AI + Aging 0.01 cap 0.1,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.01 cap 0.1,true disease labeled STANDARD: mean wait,19.609,3.325
+Normal load,AI + Aging 0.01 cap 0.25,"95th percentile wait, all cases",71.189,3.998
+Normal load,AI + Aging 0.01 cap 0.25,"95th percentile wait, true Normal",113.556,8.228
+Normal load,AI + Aging 0.01 cap 0.25,"mean time to diagnosis, true COVID",11.128,0.184
+Normal load,AI + Aging 0.01 cap 0.25,"mean wait, all cases",17.834,1.179
+Normal load,AI + Aging 0.01 cap 0.25,"mean wait, true COVID",5.116,0.142
+Normal load,AI + Aging 0.01 cap 0.25,"mean wait, true Lung_Opacity",9.334,0.281
+Normal load,AI + Aging 0.01 cap 0.25,"mean wait, true Normal",28.797,2.279
+Normal load,AI + Aging 0.01 cap 0.25,"mean wait, true Viral Pneumonia",6.427,0.259
+Normal load,AI + Aging 0.01 cap 0.25,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.01 cap 0.25,true disease labeled STANDARD: mean wait,21.977,3.352
+Normal load,AI + Aging 0.01 cap 0.5,"95th percentile wait, all cases",66.857,3.54
+Normal load,AI + Aging 0.01 cap 0.5,"95th percentile wait, true Normal",97.641,7.357
+Normal load,AI + Aging 0.01 cap 0.5,"mean time to diagnosis, true COVID",11.116,0.179
+Normal load,AI + Aging 0.01 cap 0.5,"mean wait, all cases",17.829,1.144
+Normal load,AI + Aging 0.01 cap 0.5,"mean wait, true COVID",5.105,0.144
+Normal load,AI + Aging 0.01 cap 0.5,"mean wait, true Lung_Opacity",11.052,0.415
+Normal load,AI + Aging 0.01 cap 0.5,"mean wait, true Normal",27.726,2.104
+Normal load,AI + Aging 0.01 cap 0.5,"mean wait, true Viral Pneumonia",6.828,0.248
+Normal load,AI + Aging 0.01 cap 0.5,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI + Aging 0.01 cap 0.5,true disease labeled STANDARD: mean wait,24.096,3.463
+Normal load,AI priority,"95th percentile wait, all cases",77.317,3.976
+Normal load,AI priority,"95th percentile wait, true Normal",125.431,8.797
+Normal load,AI priority,"mean time to diagnosis, true COVID",11.093,0.182
+Normal load,AI priority,"mean wait, all cases",17.83,1.164
+Normal load,AI priority,"mean wait, true COVID",5.081,0.148
+Normal load,AI priority,"mean wait, true Lung_Opacity",9.083,0.263
+Normal load,AI priority,"mean wait, true Normal",28.97,2.26
+Normal load,AI priority,"mean wait, true Viral Pneumonia",6.268,0.25
+Normal load,AI priority,true disease labeled STANDARD: count,25.0,0.0
+Normal load,AI priority,true disease labeled STANDARD: mean wait,16.844,3.144
+Normal load,FIFO,"95th percentile wait, all cases",65.299,5.046
+Normal load,FIFO,"95th percentile wait, true Normal",65.191,4.736
+Normal load,FIFO,"mean time to diagnosis, true COVID",23.896,1.339
+Normal load,FIFO,"mean wait, all cases",17.912,1.177
+Normal load,FIFO,"mean wait, true COVID",17.884,1.34
+Normal load,FIFO,"mean wait, true Lung_Opacity",17.886,1.263
+Normal load,FIFO,"mean wait, true Normal",17.942,1.135
+Normal load,FIFO,"mean wait, true Viral Pneumonia",17.88,1.208
+Normal load,FIFO,true disease labeled STANDARD: count,25.0,0.0
+Normal load,FIFO,true disease labeled STANDARD: mean wait,17.577,2.253

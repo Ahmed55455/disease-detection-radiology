@@ -1,0 +1,41 @@
+scenario,metric,alternative,reference,n_pairs,mean_difference,ci95_lower,ci95_upper
+High load,"95th percentile wait, all cases",W2 any disease equal,W1 main (interfaces.md),30,1.0075124989861175,-1.8101325153400847,3.8251575133123197
+High load,"95th percentile wait, true Normal",W2 any disease equal,W1 main (interfaces.md),30,0.9115332536632318,-5.850555718874262,7.6736222262007265
+High load,"mean time to diagnosis, true COVID",W2 any disease equal,W1 main (interfaces.md),30,2.004937302933116,1.8338691530120244,2.1760054528542074
+High load,"mean wait, all cases",W2 any disease equal,W1 main (interfaces.md),30,-0.20631717879668526,-0.4438416340755319,0.031207276482161345
+High load,"mean wait, true COVID",W2 any disease equal,W1 main (interfaces.md),30,2.0049373029331163,1.8338691530120248,2.176005452854208
+High load,"mean wait, true Lung_Opacity",W2 any disease equal,W1 main (interfaces.md),30,-1.8147048351952828,-1.9918802865386525,-1.6375293838519132
+High load,"mean wait, true Normal",W2 any disease equal,W1 main (interfaces.md),30,-0.29128303996522076,-0.7651861185346488,0.18262003860420728
+High load,"mean wait, true Viral Pneumonia",W2 any disease equal,W1 main (interfaces.md),30,1.7720774484310355,1.4862077363084987,2.057947160553572
+High load,true disease labeled STANDARD: count,W2 any disease equal,W1 main (interfaces.md),30,1.0,1.0,1.0
+High load,true disease labeled STANDARD: mean wait,W2 any disease equal,W1 main (interfaces.md),30,-1.545475776782042,-3.0586422227590107,-0.032309330805073255
+Normal load,"95th percentile wait, all cases",W2 any disease equal,W1 main (interfaces.md),30,0.08734104328751897,-0.7244648513645406,0.8991469379395787
+Normal load,"95th percentile wait, true Normal",W2 any disease equal,W1 main (interfaces.md),30,0.8080204109488539,-0.4598340532374735,2.0758748751351814
+Normal load,"mean time to diagnosis, true COVID",W2 any disease equal,W1 main (interfaces.md),30,1.1926544485222619,1.0908154550004165,1.2944934420441072
+Normal load,"mean wait, all cases",W2 any disease equal,W1 main (interfaces.md),30,-0.016281714622410882,-0.07273296949840663,0.04016954025358487
+Normal load,"mean wait, true COVID",W2 any disease equal,W1 main (interfaces.md),30,1.1926544485222617,1.090815455000416,1.2944934420441072
+Normal load,"mean wait, true Lung_Opacity",W2 any disease equal,W1 main (interfaces.md),30,-1.0981027088833657,-1.1776775447921635,-1.018527872974568
+Normal load,"mean wait, true Normal",W2 any disease equal,W1 main (interfaces.md),30,0.06313344660358985,-0.027483693417055602,0.1537505866242353
+Normal load,"mean wait, true Viral Pneumonia",W2 any disease equal,W1 main (interfaces.md),30,1.0165337481956243,0.8531688124205007,1.1798986839707477
+Normal load,true disease labeled STANDARD: count,W2 any disease equal,W1 main (interfaces.md),30,1.0,1.0,1.0
+Normal load,true disease labeled STANDARD: mean wait,W2 any disease equal,W1 main (interfaces.md),30,-0.5055288606832772,-1.2462163033977811,0.23515858203122686
+High load,"95th percentile wait, all cases",W3 COVID first,W1 main (interfaces.md),30,-0.7423475843853244,-2.1572898490685026,0.6725946802978537
+High load,"95th percentile wait, true Normal",W3 COVID first,W1 main (interfaces.md),30,-0.588447620281093,-3.296706260542755,2.1198110199805686
+High load,"mean time to diagnosis, true COVID",W3 COVID first,W1 main (interfaces.md),30,-0.009983942467312979,-0.0462042541937418,0.026236369259115846
+High load,"mean wait, all cases",W3 COVID first,W1 main (interfaces.md),30,-0.10690088913150374,-0.2559668784103083,0.042165100147300835
+High load,"mean wait, true COVID",W3 COVID first,W1 main (interfaces.md),30,-0.00998394246731286,-0.04620425419374181,0.026236369259116092
+High load,"mean wait, true Lung_Opacity",W3 COVID first,W1 main (interfaces.md),30,-0.5372572118865797,-0.6241406683425547,-0.45037375543060476
+High load,"mean wait, true Normal",W3 COVID first,W1 main (interfaces.md),30,-0.23693738346307594,-0.5273089846163618,0.05343421769020992
+High load,"mean wait, true Viral Pneumonia",W3 COVID first,W1 main (interfaces.md),30,2.555569939190374,2.2681371634077774,2.843002714972971
+High load,true disease labeled STANDARD: count,W3 COVID first,W1 main (interfaces.md),30,8.0,8.0,8.0
+High load,true disease labeled STANDARD: mean wait,W3 COVID first,W1 main (interfaces.md),30,-3.266115022072769,-5.182324782859828,-1.3499052612857099
+Normal load,"95th percentile wait, all cases",W3 COVID first,W1 main (interfaces.md),30,0.4266974250744653,0.06580209753591104,0.7875927526130195
+Normal load,"95th percentile wait, true Normal",W3 COVID first,W1 main (interfaces.md),30,0.48380477237766684,-0.31399114786532123,1.281600692620655
+Normal load,"mean time to diagnosis, true COVID",W3 COVID first,W1 main (interfaces.md),30,0.01309399776774208,-0.03590196764397385,0.062089963179458016
+Normal load,"mean wait, all cases",W3 COVID first,W1 main (interfaces.md),30,0.019363351459228007,-0.009259989208189389,0.0479866921266454
+Normal load,"mean wait, true COVID",W3 COVID first,W1 main (interfaces.md),30,0.013093997767742139,-0.035901967643973826,0.0620899631794581
+Normal load,"mean wait, true Lung_Opacity",W3 COVID first,W1 main (interfaces.md),30,-0.334474477209206,-0.38793319223951445,-0.2810157621788975
+Normal load,"mean wait, true Normal",W3 COVID first,W1 main (interfaces.md),30,0.041542258267628064,0.0004256067752121742,0.08265890976004395
+Normal load,"mean wait, true Viral Pneumonia",W3 COVID first,W1 main (interfaces.md),30,1.4552055264534025,1.2735612710515807,1.6368497818552243
+Normal load,true disease labeled STANDARD: count,W3 COVID first,W1 main (interfaces.md),30,8.0,8.0,8.0
+Normal load,true disease labeled STANDARD: mean wait,W3 COVID first,W1 main (interfaces.md),30,-0.9151597550947325,-1.9638428807951063,0.13352337060564146
